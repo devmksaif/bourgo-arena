@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\PaymentService;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -41,7 +42,7 @@ it('displays member avatar in the reservations table', function () {
 
     Livewire::test(ReservationManager::class)
         ->assertSee('Avatar Member')
-        ->assertSee(asset('storage/members/avatars/table.jpg'), false);
+        ->assertSee(Storage::url('members/avatars/table.jpg'), false);
 });
 
 it('renders the reservations manager page', function () {
