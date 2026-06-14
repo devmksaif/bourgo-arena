@@ -23,6 +23,7 @@ class ManagerWelcomeEmail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
+            to: $this->manager->email,
             subject: 'Welcome to '.config('app.name'),
         );
     }

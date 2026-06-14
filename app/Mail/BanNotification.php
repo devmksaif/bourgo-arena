@@ -22,6 +22,7 @@ class BanNotification extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
+            to: $this->user->email,
             subject: __('Your account has been banned'),
         );
     }
