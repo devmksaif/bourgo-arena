@@ -20,6 +20,7 @@ use App\Models\Member;
 use App\Models\Plan;
 use App\Services\ApiFamilyService;
 use App\Services\FamilyChildService;
+use App\Services\Members\MemberService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,6 +66,11 @@ class FamilyController extends Controller
 
         $child = $this->familyService->createChild($parent, $dto);
 
+        if ($request->hasFile('avatar')) {
+            app(MemberService::class)->uploadAvatar($child, $request->file('avatar'));
+            $child->refresh();
+        }
+
         return (new MemberResource($child))->additional([
             'success' => true,
             'message' => 'Child added successfully',
@@ -88,6 +94,11 @@ class FamilyController extends Controller
 
         if ($child === null) {
             return $this->error('Unauthorized', 403);
+        }
+
+        if ($request->hasFile('avatar')) {
+            app(MemberService::class)->uploadAvatar($child, $request->file('avatar'));
+            $child->refresh();
         }
 
         return (new MemberResource($child))->additional([
