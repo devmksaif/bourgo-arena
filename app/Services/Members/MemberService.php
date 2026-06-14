@@ -27,7 +27,9 @@ class MemberService
     {
         $this->deleteStoredAvatarFile($member);
 
-        $path = $file->store('members/avatars', 'public');
+        // Uses the default filesystem disk (e.g. S3 on production)
+        $disk = config('filesystems.default');
+        $path = $file->store('members/avatars', $disk);
 
         return $this->memberRepository->updateProfile($member, ['avatar' => $path]);
     }
@@ -45,7 +47,8 @@ class MemberService
             return;
         }
 
-        Storage::disk('public')->delete($member->avatar);
+        $disk = config('filesystems.default');
+        Storage::disk($disk)->delete($member->avatar);
     }
 
     /**

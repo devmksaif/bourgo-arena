@@ -86,7 +86,7 @@ class Member extends Authenticatable
      */
     protected function avatarUrl(): Attribute
     {
-        return Attribute::get(function (): ?string {
+        return Attribute::make(get: function () {
             if (blank($this->avatar)) {
                 return null;
             }
@@ -95,7 +95,7 @@ class Member extends Authenticatable
                 return $this->avatar;
             }
 
-            return asset('storage/'.$this->avatar);
+            return \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($this->avatar);
         });
     }
 
