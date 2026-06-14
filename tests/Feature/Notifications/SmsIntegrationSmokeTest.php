@@ -121,7 +121,7 @@ it('SendSmsNotification truncates body to 160 characters', function () {
     });
 });
 
-it('SendSmsNotification sends raw phone number without formatting', function () {
+it('SendSmsNotification normalizes phone before sending to Twilio', function () {
     Http::fake([
         'https://api.twilio.com/*' => Http::response(['sid' => 'SM123'], 201),
     ]);
@@ -141,6 +141,6 @@ it('SendSmsNotification sends raw phone number without formatting', function () 
     Http::assertSent(function (Request $request) {
         $payload = $request->data();
 
-        return ($payload['To'] ?? null) === '12345678';
+        return ($payload['To'] ?? null) === '+21612345678';
     });
 });

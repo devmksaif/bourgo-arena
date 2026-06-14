@@ -3,6 +3,7 @@
 namespace App\Services\Members;
 
 use App\Models\Member;
+use App\Rules\TunisianPhone;
 use Illuminate\Support\Facades\Http;
 
 class SmsNotificationService
@@ -20,6 +21,8 @@ class SmsNotificationService
         if ($accountSid === '' || $authToken === '' || $fromNumber === '' || $phone === null || $phone === '') {
             return;
         }
+
+        $phone = TunisianPhone::normalize($phone);
 
         $endpoint = sprintf($twilioEndpointTemplate, $accountSid);
 

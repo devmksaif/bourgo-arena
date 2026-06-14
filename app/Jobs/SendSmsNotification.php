@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\Member;
 use App\Models\NotificationLog;
+use App\Rules\TunisianPhone;
 use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -82,6 +83,8 @@ class SendSmsNotification implements ShouldQueue
 
     private function sendSms(NotificationLog $log, string $phone): void
     {
+        $phone = TunisianPhone::normalize($phone);
+
         $accountSid = (string) config('services.twilio.account_sid');
         $authToken = (string) config('services.twilio.auth_token');
         $fromNumber = (string) config('services.twilio.from_number');
