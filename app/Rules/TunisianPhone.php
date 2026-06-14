@@ -53,7 +53,7 @@ class TunisianPhone implements ValidationRule
     {
         $value = (string) $value;
 
-        if ($value === '' || $value === null) {
+        if ($value === '') {
             return;
         }
 

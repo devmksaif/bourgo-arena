@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Admin\Managers;
 
+use App\Actions\Users\BanUserAction;
+use App\Actions\Users\UnbanUserAction;
 use App\Mail\ManagerWelcomeEmail;
 use App\Models\User;
 use App\Rules\TunisianPhone;
@@ -148,7 +150,7 @@ class Index extends Component
     {
         if ($this->selectedManager && $this->selectedManager->id !== Auth::id()) {
             if ($this->selectedManager->isBanned()) {
-                $this->selectedManager->unban();
+                app(UnbanUserAction::class)->execute($this->selectedManager);
                 $this->dispatch('toast', message: __('Manager unbanned successfully.'), type: 'success');
             } else {
                 $this->banReason = '';
@@ -168,7 +170,7 @@ class Index extends Component
         ]);
 
         if ($this->selectedManager && $this->selectedManager->id !== Auth::id()) {
-            $this->selectedManager->ban($this->banReason);
+            app(BanUserAction::class)->execute($this->selectedManager, $this->banReason);
             Flux::modal('ban-manager-modal')->close();
             $this->dispatch('toast', message: __('Manager banned successfully.'), type: 'success');
         }
