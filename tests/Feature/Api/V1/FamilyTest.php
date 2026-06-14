@@ -3,6 +3,8 @@
 /** @var TestCase $this */
 
 use App\Models\Member;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -16,19 +18,27 @@ beforeEach(function () {
         'onboarding_completed_at' => now(),
     ]);
     Sanctum::actingAs($this->member, ['*'], 'sanctum');
+    Storage::fake(config('filesystems.default'));
 });
 
-test('add child creates member with correct parent_id', function () {
+test('add child creates member with correct parent_id and avatar', function () {
     /** @var TestCase $this */
     $response = $this->postJson(route('api.v1.family.children.store'), [
         'first_name' => 'Child',
         'last_name' => 'Name',
         'birth_date' => '2015-01-01',
         'gender' => 'male',
+        'avatar' => UploadedFile::fake()->image('child_avatar.jpg', 400, 400),
     ]);
 
     $response->assertStatus(201)
         ->assertJsonPath('data.name', 'Child Name');
+
+    $childId = $response->json('data.id');
+    $child = Member::find($childId);
+
+    expect($child->avatar)->not->toBeNull();
+    Storage::disk(config('filesystems.default'))->assertExists($child->avatar);
 
     $this->assertDatabaseHas('members', [
         'parent_id' => $this->member->id,
@@ -50,7 +60,7 @@ test('delete own child succeeds', function () {
     $this->assertSoftDeleted('members', ['id' => $child->id]);
 });
 
-test('update own child succeeds', function () {
+test('update own child succeeds and uploads avatar', function () {
     /** @var TestCase $this */
     $child = Member::factory()->create([
         'parent_id' => $this->member->id,
@@ -58,14 +68,17 @@ test('update own child succeeds', function () {
         'date_of_birth' => '2016-01-01',
         'gender' => 'male',
         'status' => 'active',
+        'avatar' => null,
     ]);
 
-    $response = $this->putJson(route('api.v1.family.children.update', $child), [
+    $response = $this->post(route('api.v1.family.children.update', $child), [
         'first_name' => 'New',
         'last_name' => 'Name',
         'birth_date' => '2017-02-02',
         'gender' => 'female',
-    ]);
+        'avatar' => UploadedFile::fake()->image('update_child.jpg', 400, 400),
+        '_method' => 'PUT',
+    ], ['Accept' => 'application/json']);
 
     $response->assertSuccessful()
         ->assertJsonPath('data.name', 'New Name')
@@ -79,7 +92,10 @@ test('update own child succeeds', function () {
         'gender' => 'female',
     ]);
 
-    expect($child->fresh()->date_of_birth?->toDateString())->toBe('2017-02-02');
+    $child->refresh();
+    expect($child->date_of_birth?->toDateString())->toBe('2017-02-02');
+    expect($child->avatar)->not->toBeNull();
+    Storage::disk(config('filesystems.default'))->assertExists($child->avatar);
 });
 
 test('delete another members child returns 403', function () {

@@ -49,6 +49,10 @@ class MemberPolicy
      */
     public function suspend(User $user, Member $member): bool
     {
+        if ($member->isParent()) {
+            return false;
+        }
+
         return $user->isStaff();
     }
 
@@ -57,6 +61,10 @@ class MemberPolicy
      */
     public function activate(User $user, Member $member): bool
     {
+        if ($member->isParent()) {
+            return false;
+        }
+
         return $user->isStaff();
     }
 

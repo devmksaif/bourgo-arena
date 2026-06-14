@@ -68,8 +68,10 @@
 
                                         <flux:menu.separator />
 
-                                        <flux:menu.item icon="gift" wire:click="openLoyaltyModal({{ $member->id }}, 'gift')">{{ __('Gift Loyalty Points') }}</flux:menu.item>
-                                        <flux:menu.item icon="arrow-uturn-left" wire:click="openLoyaltyModal({{ $member->id }}, 'refund')">{{ __('Refund Loyalty Points') }}</flux:menu.item>
+                                        @unless ($member->isChild())
+                                            <flux:menu.item icon="gift" wire:click="openLoyaltyModal({{ $member->id }}, 'gift')">{{ __('Gift Loyalty Points') }}</flux:menu.item>
+                                            <flux:menu.item icon="arrow-uturn-left" wire:click="openLoyaltyModal({{ $member->id }}, 'refund')">{{ __('Refund Loyalty Points') }}</flux:menu.item>
+                                        @endunless
                                         
                                         @if ($member->is_family_account)
                                             @can('update', $member)

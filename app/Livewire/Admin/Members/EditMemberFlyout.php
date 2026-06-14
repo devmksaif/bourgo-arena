@@ -65,15 +65,20 @@ class EditMemberFlyout extends Component
         try {
             $validated = $this->validate($this->rules(), $this->messages());
 
-            $this->member->update([
+            $data = [
                 'name' => $validated['name'],
                 'email' => $validated['email'] ? strtolower($validated['email']) : null,
                 'phone' => $validated['phone'] ?: null,
                 'date_of_birth' => $validated['dateOfBirth'],
                 'gender' => $validated['gender'],
                 'emergency_contact' => $validated['emergencyContact'] !== '' ? $validated['emergencyContact'] : null,
-                'is_family_account' => $validated['isFamilyAccount'],
-            ]);
+            ];
+
+            if (! $this->member->isChild()) {
+                $data['is_family_account'] = $validated['isFamilyAccount'];
+            }
+
+            $this->member->update($data);
 
             $this->dispatch('member-updated', memberId: $this->member->id);
             $this->dispatch('toast', message: __('Member profile updated successfully.'), type: 'success');

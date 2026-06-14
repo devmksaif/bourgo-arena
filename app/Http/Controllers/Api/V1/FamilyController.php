@@ -118,6 +118,10 @@ class FamilyController extends Controller
             abort(403, __('Forbidden'));
         }
 
+        if ($member->isChild()) {
+            return $this->error('Child accounts cannot enable the family feature', 403);
+        }
+
         if ($member->is_family_account) {
             return $this->error('Family account feature already enabled', 400);
         }
@@ -139,6 +143,10 @@ class FamilyController extends Controller
 
         if (! $member instanceof Member) {
             abort(403, __('Forbidden'));
+        }
+
+        if ($member->isChild()) {
+            return $this->error('Child accounts cannot disable the family feature', 403);
         }
 
         if (! $member->is_family_account) {

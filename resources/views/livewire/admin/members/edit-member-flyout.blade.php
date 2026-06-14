@@ -56,13 +56,15 @@
 
             <flux:separator />
 
-            <div class="flex items-center justify-between">
-                <div>
-                    <flux:heading size="sm">{{ __('Family Account') }}</flux:heading>
-                    <flux:text variant="subtle" size="xs">{{ __('Enable multi-child management for this account.') }}</flux:text>
+            @unless ($member?->isChild())
+                <div class="flex items-center justify-between">
+                    <div>
+                        <flux:heading size="sm">{{ __('Family Account') }}</flux:heading>
+                        <flux:text variant="subtle" size="xs">{{ __('Enable multi-child management for this account.') }}</flux:text>
+                    </div>
+                    <flux:switch wire:model.live="isFamilyAccount" />
                 </div>
-                <flux:switch wire:model.live="isFamilyAccount" />
-            </div>
+            @endunless
 
             <div class="min-h-[20px]"><flux:error name="update" /></div>
 
