@@ -25,6 +25,7 @@ class AdminNotificationMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
+            to: $this->member->fallback_email,
             subject: $this->subjectText,
         );
     }
