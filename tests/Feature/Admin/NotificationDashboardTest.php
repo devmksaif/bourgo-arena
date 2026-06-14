@@ -28,12 +28,36 @@ it('renders the notification dashboard page', function () {
         ->assertSee('Notification Center');
 });
 
-it('denies access to managers', function () {
+it('allows access to managers', function () {
     $manager = User::factory()->create(['role' => UserRole::Manager]);
 
     $this->actingAs($manager)
         ->get(route('admin.notifications'))
-        ->assertNotFound();
+        ->assertOk()
+        ->assertSee('Notification Center');
+});
+
+it('shows compose form to managers but hides recent notifications', function () {
+    $manager = User::factory()->create(['role' => UserRole::Manager]);
+    $type = NotificationType::factory()->create();
+
+    $this->actingAs($manager);
+
+    Livewire::test(Dashboard::class)
+        ->assertSee('Compose & Send')
+        ->assertSee('Send Notification')
+        ->assertDontSee('Recent Notifications');
+});
+
+it('prevents managers from creating notification types', function () {
+    $manager = User::factory()->create(['role' => UserRole::Manager]);
+    $type = NotificationType::factory()->create();
+
+    $this->actingAs($manager);
+
+    Livewire::test(Dashboard::class)
+        ->call('openCreateTypeFlyout')
+        ->assertStatus(404);
 });
 
 it('shows the notification dashboard component with stats', function () {

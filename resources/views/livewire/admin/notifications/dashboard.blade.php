@@ -8,7 +8,7 @@
     @include('livewire.admin.notifications.partials.stats-cards')
 
     {{-- Notification Types --}}
-    @if(auth()->user()->isAdmin())
+    @if(auth()->user()->isStaff())
         @include('livewire.admin.notifications.partials.types-grid')
     @endif
 
@@ -16,10 +16,14 @@
     @include('livewire.admin.notifications.partials.compose')
 
     {{-- History --}}
-    @include('livewire.admin.notifications.partials.history-table')
+    @if(auth()->user()->isAdmin())
+        @include('livewire.admin.notifications.partials.history-table')
+    @endif
 
     {{-- Modals --}}
-    @include('livewire.admin.notifications.partials.type-form-flyout')
+    @if(auth()->user()->isAdmin())
+        @include('livewire.admin.notifications.partials.type-form-flyout')
+        @include('livewire.admin.notifications.partials.delete-type-modal')
+    @endif
     @include('livewire.admin.notifications.partials.send-confirm-modal')
-    @include('livewire.admin.notifications.partials.delete-type-modal')
 </x-ui.dashboard.page-wrapper>

@@ -143,6 +143,8 @@ class Dashboard extends Component
 
     public function retryLog(int $logId): void
     {
+        abort_unless(auth()->user()->isAdmin(), 404);
+
         $log = NotificationLog::findOrFail($logId);
 
         $log->update(['status' => 'queued', 'sent_at' => null]);

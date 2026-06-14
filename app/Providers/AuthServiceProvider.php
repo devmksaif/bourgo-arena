@@ -36,7 +36,8 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('access-dashboard-module', function (User $user, string $module) {
             return match ($module) {
                 'dashboard', 'members', 'subscriptions', 'schedule', 'reservations', 'activities', 'events' => $user->isStaff(),
-                'courses', 'plans', 'managers', 'notifications' => $user->isAdmin(),
+                'courses', 'plans', 'managers' => $user->isAdmin(),
+                'notifications' => $user->isStaff(),
                 default => false,
             };
         });
