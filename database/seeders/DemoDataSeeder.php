@@ -34,6 +34,11 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            AdminUserSeeder::class,
+            MemberUserSeeder::class,
+            NotificationTypeSeeder::class,
+        ]);
         $images = [
             'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop',
             'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=1470&auto=format&fit=crop',
@@ -427,34 +432,17 @@ class DemoDataSeeder extends Seeder
 
         $this->command->info('Created 100 Sample Members with Bookings, Subscriptions, Payments and Analytics.');
 
-        // Notifications
-        $notificationTypes = [
-            ['name' => 'System Alert', 'description' => 'System maintenance and alerts', 'category' => 'system', 'icon' => 'bell'],
-            ['name' => 'Booking Confirmation', 'description' => 'Confirmation for bookings', 'category' => 'booking', 'icon' => 'check-circle'],
-            ['name' => 'Payment Receipt', 'description' => 'Receipt for successful payments', 'category' => 'billing', 'icon' => 'currency-dollar'],
-            ['name' => 'Event Reminder', 'description' => 'Reminder for upcoming events', 'category' => 'event', 'icon' => 'calendar'],
-            ['name' => 'Promotional Offer', 'description' => 'Special offers and discounts', 'category' => 'marketing', 'icon' => 'gift'],
-        ];
+        // Notification Logs & Member Notifications (demo data)
+        $types = NotificationType::all();
 
-        foreach ($notificationTypes as $ntData) {
-            $nt = NotificationType::create([
-                'name' => $ntData['name'],
-                'description' => $ntData['description'],
-                'category' => $ntData['category'],
-                'icon' => $ntData['icon'],
-                'push_enabled' => true,
-                'email_enabled' => true,
-                'sms_enabled' => false,
-                'is_active' => true,
-            ]);
-
+        foreach ($types as $nt) {
             for ($i = 1; $i <= 5; $i++) {
                 NotificationLog::create([
                     'notification_type_id' => $nt->id,
                     'member_id' => $member->id,
                     'channel' => 'email',
-                    'subject' => "Sample {$ntData['name']} $i",
-                    'body' => "This is a sample notification for {$ntData['name']}. Layout variant $i.",
+                    'subject' => "Sample {$nt->name} $i",
+                    'body' => "This is a sample notification for {$nt->name}. Layout variant $i.",
                     'status' => $i % 2 == 0 ? 'sent' : 'pending',
                     'sent_at' => Carbon::now()->subDays(rand(1, 10)),
                 ]);
@@ -462,8 +450,8 @@ class DemoDataSeeder extends Seeder
                 MemberNotification::create([
                     'member_id' => $member->id,
                     'type' => $nt->slug,
-                    'title' => "Sample {$ntData['name']} $i",
-                    'message' => "This is a sample notification for {$ntData['name']}. Layout variant $i.",
+                    'title' => "Sample {$nt->name} $i",
+                    'message' => "This is a sample notification for {$nt->name}. Layout variant $i.",
                     'channel' => 'app',
                     'status' => $i % 2 == 0 ? 'delivered' : 'pending',
                     'is_read' => $i % 3 == 0,
@@ -471,6 +459,6 @@ class DemoDataSeeder extends Seeder
                 ]);
             }
         }
-        $this->command->info('Created Notification Types and 5 Layouts each.');
+        $this->command->info('Created 5 Sample Notification Logs and Member Notifications per type.');
     }
 }
