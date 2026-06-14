@@ -248,6 +248,10 @@ Route::prefix('v1')->group(function () {
                 ])->name('api.v1.user.payments.index');
             });
 
+            Route::get('reservations/check-availability', [
+                ReservationController::class,
+                'checkAvailability',
+            ])->name('api.v1.reservations.check-availability');
             Route::get('reservations/ongoing', [
                 ReservationController::class,
                 'ongoing',

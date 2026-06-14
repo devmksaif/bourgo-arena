@@ -40,9 +40,20 @@ class ActivityController extends Controller
     public function slots(?Activity $activity = null): AnonymousResourceCollection
     {
         $date = request()->query('date');
+
+        if ($activity && $date === null) {
+            $date = now()->toDateString();
+        }
+
         $sessions = $this->activityService->getAvailableSessions($activity, $date);
 
-        return ActivitySessionResource::collection($sessions)->additional([
+        if ($date) {
+            $sessions->loadCount(['reservations' => fn ($q) => $q->whereDate('date', $date)->whereNot('status', 'cancelled')]);
+        }
+
+        return ActivitySessionResource::collection(
+            $sessions->map(fn ($session) => new ActivitySessionResource($session, $date))
+        )->additional([
             'success' => true,
             'message' => null,
         ]);

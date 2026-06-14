@@ -174,6 +174,7 @@ test('cancels existing reservation and creates a new one', function () {
         'date' => $date,
         'status' => 'confirmed',
         'payment_status' => 'pending',
+        'created_at' => now()->subMinutes(31),
     ]);
 
     Payment::factory()->create([
@@ -181,7 +182,7 @@ test('cancels existing reservation and creates a new one', function () {
         'reservation_id' => $reservation->id,
         'type' => 'reservation_deposit',
         'status' => 'initiated',
-        'updated_at' => now()->subMinutes(5),
+        'updated_at' => now()->subMinutes(31),
     ]);
 
     $response = $this->actingAs($member, 'sanctum')->postJson(route('api.v1.reservations.store'), [

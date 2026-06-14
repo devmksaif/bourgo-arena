@@ -8,6 +8,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ActivitySessionResource extends JsonResource
 {
+    public function __construct($resource, protected ?string $date = null)
+    {
+        parent::__construct($resource);
+    }
+
     public function toArray(Request $request): array
     {
         return [
@@ -18,6 +23,7 @@ class ActivitySessionResource extends JsonResource
             'duration_minutes' => $this->duration_minutes,
             'capacity' => $this->capacity,
             'status' => $this->getStatus(Carbon::parse($this->starts_at_date ?? now())),
+            'is_reserved' => $this->when($this->date !== null, $this->reservations_count > 0),
         ];
     }
 }

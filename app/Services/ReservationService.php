@@ -70,6 +70,18 @@ class ReservationService
             return;
         }
 
+        if ($reservation->payment_status === 'paid' && $reservation->status === 'confirmed') {
+            throw ValidationException::withMessages([
+                'activity_session_id' => ['You already have a confirmed booking for this session.'],
+            ]);
+        }
+
+        if ($reservation->payments()->whereIn('status', ['pending', 'initiated'])->exists() && ! $this->isStaleReservation($reservation)) {
+            throw ValidationException::withMessages([
+                'activity_session_id' => ['You have a pending reservation for this session. Please complete payment first.'],
+            ]);
+        }
+
         $reservation->payments()
             ->whereIn('status', ['pending', 'initiated'])
             ->get()

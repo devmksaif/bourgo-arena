@@ -16,6 +16,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class ReservationController extends Controller
@@ -220,5 +221,24 @@ class ReservationController extends Controller
         $this->reservationService->cancelActivityReservation($reservation);
 
         return $this->success(null, 'Reservation cancelled successfully');
+    }
+
+    public function checkAvailability(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'activity_session_id' => ['required', 'exists:activity_sessions,id'],
+            'date' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        if ($validator->fails()) {
+            return $this->error($validator->errors()->first(), 422);
+        }
+
+        $reserved = ApiReservation::where('activity_session_id', $request->integer('activity_session_id'))
+            ->whereDate('date', $request->input('date'))
+            ->where('status', '!=', 'cancelled')
+            ->exists();
+
+        return $this->success(['available' => ! $reserved], $reserved ? 'Slot is already reserved' : 'Slot is available');
     }
 }
