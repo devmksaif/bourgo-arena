@@ -18,10 +18,10 @@ class MemberFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'phone' => fake()->unique()->numerify('2#######'),
+            'phone' => fake()->unique()->numerify('+2162#######'),
             'date_of_birth' => fake()->dateTimeBetween('-60 years', '-16 years')->format('Y-m-d'),
             'gender' => fake()->randomElement(['male', 'female']),
-            'emergency_contact' => fake()->phoneNumber(),
+            'emergency_contact' => fake()->unique()->numerify('+2162#######'),
             'avatar' => null,
             'status' => 'active',
             'state' => 'pending_verification',

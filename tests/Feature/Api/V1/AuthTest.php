@@ -86,7 +86,7 @@ test('member can register successfully and gets pending_verification state', fun
     $response = $this->postJson(route('api.v1.auth.register'), [
         'name' => 'John Doe',
         'email' => 'john@example.com',
-        'phone' => '1234567890',
+        'phone' => '+21620123456',
         'password' => 'password123',
         'password_confirmation' => 'password123',
         'date_of_birth' => '1990-01-01',
@@ -213,7 +213,7 @@ test('member can complete registration through the complete-registration endpoin
     $response = $this->postJson(route('api.v1.auth.complete-registration'), [
         'name' => 'Complete User',
         'email' => 'complete@example.com',
-        'phone' => '987654321',
+        'phone' => '+21698765432',
         'date_of_birth' => '1995-05-05',
         'gender' => 'female',
         'is_parent_account' => true,

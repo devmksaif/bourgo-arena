@@ -46,7 +46,7 @@
                         </div>
                     </td>
                     <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $member->email }}</td>
-                    <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $member->phone }}</td>
+                    <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $member->formatted_phone ?? $member->phone }}</td>
                     <td class="px-4 py-3 capitalize text-zinc-700 dark:text-zinc-200">{{ __($member->status) }}</td>
                     <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $member->validSubscriptions->first()?->plan?->name ? __($member->validSubscriptions->first()->plan->name) : __('No active plan') }}</td>
 

@@ -140,7 +140,7 @@
                                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
                                     @if($activeTab === 'members')
                                         <span>{{ $result->email }}</span>
-                                        @if($result->phone) <span class="text-zinc-300 dark:text-zinc-700">•</span> <span>{{ $result->phone }}</span> @endif
+                                        @if($result->phone) <span class="text-zinc-300 dark:text-zinc-700">•</span> <span>{{ $result->formatted_phone ?? $result->phone }}</span> @endif
                                     @elseif($activeTab === 'events')
                                         <span>{{ $result->service?->name }}</span>
                                         @if($result->start_date) <span class="text-zinc-300 dark:text-zinc-700">•</span> <span>{{ $result->start_date->format('M d, Y') }}</span> @endif

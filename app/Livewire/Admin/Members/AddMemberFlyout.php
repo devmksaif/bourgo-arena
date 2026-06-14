@@ -7,6 +7,7 @@ use App\Jobs\SendMemberWelcomePush;
 use App\Jobs\SendMemberWelcomeSms;
 use App\Models\Member;
 use App\Models\MemberNotification;
+use App\Rules\TunisianPhone;
 use App\Services\Members\MemberOnboardingTokenService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\DB;
@@ -166,8 +167,7 @@ class AddMemberFlyout extends Component
             'phone' => [
                 'required',
                 'string',
-                'max:20',
-                'regex:/^\\+?[0-9]{8,15}$/',
+                new TunisianPhone,
                 Rule::unique('members', 'phone')->whereNull('deleted_at'),
             ],
             'dateOfBirth' => [
@@ -190,7 +190,6 @@ class AddMemberFlyout extends Component
     protected function messages(): array
     {
         return [
-            'phone.regex' => __('Phone number must be digits only, with optional leading +.'),
             'dateOfBirth.before_or_equal' => __('Member must be at least 16 years old.'),
             'children.*.name.required' => __('Child name is required.'),
             'children.*.date_of_birth.required' => __('Child date of birth is required.'),

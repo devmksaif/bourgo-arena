@@ -89,7 +89,7 @@ test('verifying email returns standardized response with valid true and new toke
 
 test('verifying phone returns standardized response with valid true and new token', function () {
     $member = Member::factory()->create([
-        'phone' => '+1234567890',
+        'phone' => '+21620123456',
         'email_verified_at' => now(),
         'phone_verified_at' => null,
         'onboarding_completed_at' => null,
@@ -102,7 +102,7 @@ test('verifying phone returns standardized response with valid true and new toke
     $member->update(['otp_code' => Hash::make('123456'), 'otp_expires_at' => now()->addMinutes(10)]);
 
     $response = $this->postJson(route('api.v1.auth.verify-phone'), [
-        'phone' => '+1234567890',
+        'phone' => '+21620123456',
         'otp' => '123456',
     ]);
 

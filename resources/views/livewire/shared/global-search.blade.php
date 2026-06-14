@@ -137,7 +137,7 @@
                                                     <p class="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ $member->name }}</p>
                                                     <x-search.status-badge :status="$member->status" />
                                                 </div>
-                                                <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ $member->email }}{{ $member->phone ? ' · ' . $member->phone : '' }}</p>
+                                                <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ $member->email }}{{ $member->phone ? ' · ' . ($member->formatted_phone ?? $member->phone) : '' }}</p>
                                             </div>
                                             <div class="flex shrink-0 items-center gap-3">
                                                 @php $plan = $member->validSubscriptions->first()?->plan; @endphp

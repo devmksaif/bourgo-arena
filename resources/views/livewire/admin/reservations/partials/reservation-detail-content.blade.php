@@ -117,7 +117,7 @@
                             <dt class="text-zinc-500 dark:text-zinc-400 font-medium">{{ __('Phone Number') }}</dt>
                             <dd class="text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                                 <flux:icon name="phone" variant="mini" class="size-4 text-zinc-300" />
-                                {{ $this->selectedReservation->member?->phone ?? __('Not available') }}
+                                {{ $this->selectedReservation->member?->formatted_phone ?? $this->selectedReservation->member?->phone ?? __('Not available') }}
                             </dd>
                         </div>
                         <div class="space-y-1">

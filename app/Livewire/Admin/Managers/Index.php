@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Managers;
 
 use App\Mail\ManagerWelcomeEmail;
 use App\Models\User;
+use App\Rules\TunisianPhone;
 use App\UserRole;
 use Flux\Flux;
 use Illuminate\Auth\Passwords\PasswordBroker;
@@ -99,7 +100,7 @@ class Index extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,'.$this->selectedManager->id,
-            'phone' => 'required|string|max:20|unique:users,phone,'.$this->selectedManager->id,
+            'phone' => ['required', 'string', new TunisianPhone, 'unique:users,phone,'.$this->selectedManager->id],
         ]);
 
         $this->selectedManager->update([
@@ -117,7 +118,7 @@ class Index extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
-            'phone' => 'required|string|max:20|unique:users,phone',
+            'phone' => ['required', 'string', new TunisianPhone, 'unique:users,phone'],
         ]);
 
         $randomPassword = Str::password(16);

@@ -41,7 +41,7 @@
                         @if ($selectedManager->phone)
                             <div class="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
                                 <flux:icon name="phone" variant="mini" class="size-4 shrink-0" />
-                                <span>{{ $selectedManager->phone }}</span>
+                                <span>{{ $selectedManager->formatted_phone ?? $selectedManager->phone }}</span>
                             </div>
                         @endif
                         @if ($selectedManager->isBanned())

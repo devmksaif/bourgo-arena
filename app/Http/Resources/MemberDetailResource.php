@@ -19,6 +19,7 @@ class MemberDetailResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'phone' => $this->phone,
+            'formatted_phone' => $this->formatted_phone,
             'date_of_birth' => $this->date_of_birth?->format('Y-m-d'),
             'gender' => $this->gender,
             'emergency_contact' => $this->emergency_contact,

@@ -3,6 +3,7 @@
 namespace App\Livewire\Admin\Members;
 
 use App\Models\Member;
+use App\Rules\TunisianPhone;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
@@ -99,8 +100,7 @@ class EditMemberFlyout extends Component
             'phone' => [
                 $this->member->isChild() ? 'required' : 'required',
                 'string',
-                'max:20',
-                'regex:/^\\+?[0-9]{8,15}$/',
+                new TunisianPhone,
                 Rule::unique('members', 'phone')->ignore($this->memberId)->whereNull('deleted_at'),
             ],
             'dateOfBirth' => [
@@ -117,7 +117,6 @@ class EditMemberFlyout extends Component
     protected function messages(): array
     {
         return [
-            'phone.regex' => __('Phone number must be digits only, with optional leading +.'),
             'dateOfBirth.before_or_equal' => __('Member must be at least 16 years old.'),
         ];
     }

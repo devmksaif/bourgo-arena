@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rules\TunisianPhone;
 use App\UserRole;
 use Database\Factories\Shared\Members\MemberFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,6 +96,20 @@ class Member extends Authenticatable
             }
 
             return asset('storage/'.$this->avatar);
+        });
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function formattedPhone(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if (blank($this->phone)) {
+                return null;
+            }
+
+            return TunisianPhone::format($this->phone);
         });
     }
 

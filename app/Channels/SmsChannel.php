@@ -2,6 +2,7 @@
 
 namespace App\Channels;
 
+use App\Rules\TunisianPhone;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 use Twilio\Rest\Client;
@@ -32,11 +33,7 @@ class SmsChannel
             return;
         }
 
-        // Clean number and ensure +216 for 8-digit Tunisian numbers
-        $to = preg_replace('/[^0-9+]/', '', (string) $to);
-        if (strlen($to) === 8 && ctype_digit($to)) {
-            $to = '+216'.$to;
-        }
+        $to = TunisianPhone::normalize($to);
 
         $sid = config('services.twilio.account_sid');
         $token = config('services.twilio.auth_token');

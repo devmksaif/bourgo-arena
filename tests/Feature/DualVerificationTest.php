@@ -10,7 +10,7 @@ test('user can register and needs dual verification', function () {
     $response = $this->postJson(route('api.v1.auth.register'), [
         'name' => 'John Doe',
         'email' => 'john@example.com',
-        'phone' => '+33612345678',
+        'phone' => '+21620123456',
         'password' => 'password123',
         'password_confirmation' => 'password123',
         'date_of_birth' => '1990-01-01',
@@ -30,7 +30,7 @@ test('user can register and needs dual verification', function () {
 test('verifying one method transitions to pending_additional_verification', function () {
     $member = Member::factory()->create([
         'email' => 'john@example.com',
-        'phone' => '+33612345678',
+        'phone' => '+21620123456',
         'email_verified_at' => null,
         'phone_verified_at' => null,
         'status' => 'pending_verification',
@@ -61,7 +61,7 @@ test('verifying one method transitions to pending_additional_verification', func
 test('verifying second method transitions to pending_onboarding', function () {
     $member = Member::factory()->create([
         'email' => 'john@example.com',
-        'phone' => '+33612345678',
+        'phone' => '+21620123456',
         'email_verified_at' => now(),
         'phone_verified_at' => null,
         'status' => 'pending_additional_verification',
@@ -76,7 +76,7 @@ test('verifying second method transitions to pending_onboarding', function () {
     ]);
 
     $response = $this->postJson(route('api.v1.auth.verify-phone'), [
-        'phone' => '+33612345678',
+        'phone' => '+21620123456',
         'otp' => '123456',
     ]);
 

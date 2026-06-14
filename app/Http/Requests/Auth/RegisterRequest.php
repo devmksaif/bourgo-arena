@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Http\Requests\BaseFormRequest;
+use App\Rules\TunisianPhone;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends BaseFormRequest
@@ -17,7 +18,7 @@ class RegisterRequest extends BaseFormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:members,email'],
-            'phone' => ['required', 'string', 'max:20', 'unique:members,phone'],
+            'phone' => ['required', 'string', new TunisianPhone, 'unique:members,phone'],
             'password' => ['required', 'confirmed', Password::defaults()],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string', 'in:male,female'],

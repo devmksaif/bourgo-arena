@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Actions\Users\SendPasswordResetNotificationAction;
+use App\Rules\TunisianPhone;
 use App\UserRole;
 use Database\Factories\Shared\Identity\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -69,6 +71,20 @@ class User extends Authenticatable implements MustVerifyEmail
             ->take(2)
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    /**
+     * @return Attribute<string|null, never>
+     */
+    protected function formattedPhone(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if (blank($this->phone)) {
+                return null;
+            }
+
+            return TunisianPhone::format($this->phone);
+        });
     }
 
     public function sendPasswordResetNotification($token): void

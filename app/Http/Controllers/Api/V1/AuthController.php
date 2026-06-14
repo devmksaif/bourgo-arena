@@ -17,6 +17,7 @@ use App\Http\Requests\Auth\VerifyOtpRequest;
 use App\Http\Resources\Api\V1\MemberResource;
 use App\Models\Member;
 use App\Models\User;
+use App\Rules\TunisianPhone;
 use App\Services\Auth\AuthOrchestrationService;
 use App\Services\Auth\AuthService;
 use App\Services\Auth\OtpService;
@@ -340,7 +341,7 @@ class AuthController extends Controller
     public function verifyPhone(Request $request): JsonResponse
     {
         $request->validate([
-            'phone' => ['required', 'string'],
+            'phone' => ['required', 'string', new TunisianPhone],
             'otp' => ['required', 'string'],
         ]);
 

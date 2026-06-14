@@ -48,7 +48,7 @@ test('verify email returns correct response structure', function () {
 
 test('verify phone returns correct response structure', function () {
     $member = Member::factory()->create([
-        'phone' => '1234567890',
+        'phone' => '+21620123456',
         'otp_code' => '123456',
         'otp_expires_at' => now()->addMinutes(10),
         'state' => 'pending_additional_verification',
@@ -60,7 +60,7 @@ test('verify phone returns correct response structure', function () {
     Sanctum::actingAs($member, ['verification']);
 
     $response = $this->postJson(route('api.v1.auth.verify-phone'), [
-        'phone' => '1234567890',
+        'phone' => '+21620123456',
         'otp' => '123456',
     ]);
 

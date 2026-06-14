@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Member;
 
 use App\Http\Requests\BaseFormRequest;
+use App\Rules\TunisianPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 
@@ -34,7 +35,7 @@ class UpdateProfileRequest extends BaseFormRequest
             'phone' => [
                 'sometimes',
                 'string',
-                'max:20',
+                new TunisianPhone,
                 Rule::unique('members', 'phone')->ignore($this->user()->id),
             ],
             'avatar' => ['sometimes', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],

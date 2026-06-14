@@ -24,7 +24,7 @@
                     
                     <flux:field>
                         <flux:label>{{ __('Phone') }}</flux:label>
-                        <flux:input wire:model="phone" type="text" placeholder="+216XXXXXXXX" autocomplete="tel" required />
+                        <flux:input wire:model="phone" type="text" placeholder="+216 23 456 789" autocomplete="tel" required />
                         <div class="min-h-[20px]"><flux:error name="phone" /></div>
                     </flux:field>
                     
