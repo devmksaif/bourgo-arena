@@ -8,6 +8,7 @@ use App\Events\PaymentPaid;
 use App\Listeners\HandleEventCancellation;
 use App\Listeners\LogAdminAction;
 use App\Listeners\ProcessSuccessfulPayment;
+use App\Mail\Transports\ResendApiTransport;
 use App\Models\ApiReservation;
 use App\Models\Subscription;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,7 @@ use Illuminate\Routing\RouteRegistrar;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
             PaymentPaid::class,
             ProcessSuccessfulPayment::class,
         );
+        Mail::extend('resend', fn () => new ResendApiTransport(config('services.resend.key') ?: env('RESEND_API_KEY')));
         $this->configureDefaults();
         $this->registerMacros();
     }

@@ -65,6 +65,11 @@ return [
             'transport' => 'resend',
         ],
 
+        'resend-api' => [
+            'transport' => 'resend-api',
+            'api_key' => env('RESEND_API_KEY'),
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -95,7 +96,7 @@ class Member extends Authenticatable
                 return $this->avatar;
             }
 
-            return \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'))->url($this->avatar);
+            return Storage::disk(config('filesystems.default'))->url($this->avatar);
         });
     }
 
@@ -356,5 +357,14 @@ class Member extends Authenticatable
     public function getRoleAttribute(): UserRole
     {
         return UserRole::Member;
+    }
+
+    /**
+     * Route notifications to the fallback email (member's own or parent's),
+     * ensuring children inherit their parent's contact info.
+     */
+    public function routeNotificationForMail(): ?string
+    {
+        return $this->fallback_email;
     }
 }

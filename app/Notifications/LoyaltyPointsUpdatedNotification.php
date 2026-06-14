@@ -6,18 +6,22 @@ use App\Mail\LoyaltyUpdateMail;
 use App\Models\Member;
 use App\Models\MemberNotification;
 use App\Services\Members\PushNotificationService;
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
 
 class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 3;
+
     public function __construct(
         public Member $member,
         public int $pointsChanged,
-        public string $type, // 'gift' or 'refund'
+        public string $type,
         public string $reason
     ) {}
 
@@ -26,8 +30,17 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
         return ['mail', 'database'];
     }
 
-    public function toMail(object $notifiable): LoyaltyUpdateMail
+    public function toMail(object $notifiable): ?LoyaltyUpdateMail
     {
+        if (blank($notifiable->fallback_email)) {
+            Log::warning('Skipping loyalty email: member #'.$notifiable->id.' has no fallback email.', [
+                'type' => $this->type,
+                'points_changed' => $this->pointsChanged,
+            ]);
+
+            return null;
+        }
+
         return (new LoyaltyUpdateMail($this->member, $this->pointsChanged, $this->type, $this->reason))
             ->onQueue('emails');
     }
@@ -80,7 +93,6 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
                 'reason' => $this->reason,
             ]);
 
-        // 1. Create Dashboard Notification Record
         MemberNotification::query()->create([
             'member_id' => $this->member->id,
             'type' => 'loyalty',
@@ -97,7 +109,6 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
             'delivered_at' => now(),
         ]);
 
-        // 2. Trigger Mobile Push
         $tokens = $this->member->deviceTokens()
             ->where('is_active', true)
             ->pluck('token')
@@ -117,5 +128,15 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
                 );
             }
         }
+    }
+
+    public function failed(?Exception $e = null): void
+    {
+        Log::error('LoyaltyPointsUpdatedNotification failed', [
+            'member_id' => $this->member->id,
+            'type' => $this->type,
+            'points_changed' => $this->pointsChanged,
+            'error' => $e?->getMessage(),
+        ]);
     }
 }
