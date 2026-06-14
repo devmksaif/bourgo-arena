@@ -48,7 +48,7 @@ class GlobalSearch extends Component
     #[Computed]
     public function results(): array
     {
-        if (blank($this->query) || strlen($this->query) < 2) {
+        if (blank($this->query)) {
             return [];
         }
 

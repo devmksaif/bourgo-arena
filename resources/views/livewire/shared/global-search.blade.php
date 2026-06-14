@@ -94,7 +94,7 @@
 
             {{-- Default State (empty query) --}}
             <div wire:loading.remove wire:target="query">
-                @if (blank($this->query) || strlen($this->query) < 2)
+                @if (blank($this->query))
                     <div class="flex flex-col items-center justify-center py-12 px-6 text-center">
                         <div class="mb-4 flex size-16 items-center justify-center rounded-3xl bg-zinc-50 dark:bg-zinc-800/50 shadow-xs ring-1 ring-zinc-200/50 dark:ring-zinc-700/50">
                             <flux:icon name="magnifying-glass" class="size-8 text-zinc-400 dark:text-zinc-500" />

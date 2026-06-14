@@ -263,3 +263,44 @@ test('search results page type counts update when query changes', function () {
 
     expect($component->get('typeCounts')['members'])->toBeGreaterThanOrEqual(1);
 });
+
+// -------------------------------------------------------------------------
+// Single-Character Search Tests
+// -------------------------------------------------------------------------
+
+test('global search palette returns results for single character', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    Member::factory()->create(['name' => 'Youssef Alami']);
+
+    Livewire::test(GlobalSearch::class)
+        ->set('query', 'Y')
+        ->assertSee('Youssef Alami');
+});
+
+test('global search palette shows no results for non matching single character', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    Livewire::test(GlobalSearch::class)
+        ->set('query', 'x')
+        ->assertSee(__('No results found'));
+});
+
+test('search results page finds members with single character', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    Member::factory()->create(['name' => 'Spring Tournament']);
+
+    Livewire::test(SearchResults::class, ['query' => 'S'])
+        ->assertSee('Spring Tournament');
+});
+
+test('search results page type count works with single character', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    Member::factory()->create(['name' => 'Counted Member']);
+
+    $component = Livewire::test(SearchResults::class, ['query' => 'C']);
+
+    expect($component->get('typeCounts')['members'])->toBeGreaterThanOrEqual(1);
+});

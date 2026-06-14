@@ -15,27 +15,31 @@ class SearchService
     {
         $qLower = strtolower($q);
 
-        $activities = Activity::whereRaw('LOWER(title) LIKE ?', ['%'.$qLower.'%'])
-            ->get()
-            ->map(function ($activity) {
-                return (object) [
-                    'id' => $activity->id,
-                    'type' => 'activity',
-                    'title' => $activity->title,
-                    'subtitle' => $activity->service->name ?? null,
-                ];
-            });
+        $activities = collect(
+            Activity::whereRaw('LOWER(title) LIKE ?', ['%'.$qLower.'%'])
+                ->get()
+                ->map(function ($activity) {
+                    return (object) [
+                        'id' => $activity->id,
+                        'type' => 'activity',
+                        'title' => $activity->title,
+                        'subtitle' => $activity->service->name ?? null,
+                    ];
+                })->values(),
+        );
 
-        $courses = Course::whereRaw('LOWER(name) LIKE ?', ['%'.$qLower.'%'])
-            ->get()
-            ->map(function ($course) {
-                return (object) [
-                    'id' => $course->id,
-                    'type' => 'course',
-                    'title' => $course->name,
-                    'subtitle' => $course->service->name ?? null,
-                ];
-            });
+        $courses = collect(
+            Course::whereRaw('LOWER(name) LIKE ?', ['%'.$qLower.'%'])
+                ->get()
+                ->map(function ($course) {
+                    return (object) [
+                        'id' => $course->id,
+                        'type' => 'course',
+                        'title' => $course->name,
+                        'subtitle' => $course->service->name ?? null,
+                    ];
+                })->values(),
+        );
 
         return $activities->merge($courses);
     }

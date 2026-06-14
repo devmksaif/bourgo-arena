@@ -25,8 +25,8 @@ class EnsureApiAccess
 
         $token = $request->bearerToken();
 
-        // Bypass for local environment when using the mobile dummy token
-        if (config('app.env') === 'local' && $token === 'local-dummy-token') {
+        // Bypass when using the mobile dummy token (local env or device bypass)
+        if ($token === 'local-dummy-token' && (config('app.env') === 'local' || config('app.device_bypass'))) {
             return $next($request);
         }
 

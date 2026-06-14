@@ -50,7 +50,21 @@ return [
              *
              */
 
-            'credentials' => env('FIREBASE_CREDENTIALS', env('GOOGLE_APPLICATION_CREDENTIALS')),
+            'credentials' => (static function (?string $base64): array|string|null {
+                if ($base64 !== null) {
+                    $decoded = base64_decode($base64, true);
+
+                    if ($decoded !== false) {
+                        $decodedJson = json_decode($decoded, true);
+
+                        if (is_array($decodedJson)) {
+                            return $decodedJson;
+                        }
+                    }
+                }
+
+                return env('FIREBASE_CREDENTIALS', env('GOOGLE_APPLICATION_CREDENTIALS'));
+            })(env('FIREBASE_CREDENTIALS_BASE64')),
 
             /*
              * ------------------------------------------------------------------------

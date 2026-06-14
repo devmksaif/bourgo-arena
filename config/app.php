@@ -140,4 +140,6 @@ return [
 
     'api_web_platform_enabled' => env('API_WEB_PLATFORM_ENABLED', true),
 
+    'device_bypass' => env('DEVICE_BYPASS', false),
+
 ];

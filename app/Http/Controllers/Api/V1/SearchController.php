@@ -22,7 +22,7 @@ class SearchController extends Controller
     {
         $q = $request->query('q', '');
 
-        if (strlen($q) < 2) {
+        if (blank($q)) {
             return SearchResultResource::collection(collect([]))->additional(['success' => true, 'message' => null]);
         }
 

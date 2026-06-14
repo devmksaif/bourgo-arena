@@ -6,7 +6,7 @@ class DeviceAttestationService
 {
     public function verify(string $integrityToken, string $platform): bool
     {
-        if (app()->isLocal() || app()->environment('testing')) {
+        if (app()->isLocal() || app()->environment('testing') || config('app.device_bypass')) {
             return $this->verifyDev($integrityToken);
         }
 
