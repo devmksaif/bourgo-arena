@@ -18,9 +18,7 @@ class SendEmailNotification implements ShouldQueue
 
     public function __construct(
         public int $notificationLogId,
-    ) {
-        $this->onQueue('notifications');
-    }
+    ) {}
 
     public function retryUntil(): DateTimeInterface
     {

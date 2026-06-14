@@ -20,9 +20,7 @@ class AdminNotificationMail extends Mailable implements ShouldQueue
         public Member $member,
         public string $subjectText,
         public string $body,
-    ) {
-        $this->onQueue('emails');
-    }
+    ) {}
 
     public function envelope(): Envelope
     {

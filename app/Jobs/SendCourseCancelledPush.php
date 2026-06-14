@@ -23,9 +23,7 @@ class SendCourseCancelledPush implements ShouldQueue
     public function __construct(
         public int $courseSessionId,
         public string $date
-    ) {
-        $this->onQueue('notifications');
-    }
+    ) {}
 
     public function retryUntil(): DateTimeInterface
     {

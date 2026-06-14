@@ -20,9 +20,7 @@ class SendSmsNotification implements ShouldQueue
     public function __construct(
         public int $notificationLogId,
         public ?int $memberId = null,
-    ) {
-        $this->onQueue('notifications');
-    }
+    ) {}
 
     public function retryUntil(): DateTimeInterface
     {

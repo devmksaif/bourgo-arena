@@ -41,8 +41,7 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
             return null;
         }
 
-        return (new LoyaltyUpdateMail($this->member, $this->pointsChanged, $this->type, $this->reason))
-            ->onQueue('emails');
+        return new LoyaltyUpdateMail($this->member, $this->pointsChanged, $this->type, $this->reason);
     }
 
     /**

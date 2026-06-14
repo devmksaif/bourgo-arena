@@ -27,9 +27,7 @@ class SendSubscriptionNotification implements ShouldQueue
         public string $notificationType,
         public ?int $targetMemberId = null,
         public array $metadata = [],
-    ) {
-        $this->onQueue('notifications');
-    }
+    ) {}
 
     /**
      * Determine the time at which the job should timeout.

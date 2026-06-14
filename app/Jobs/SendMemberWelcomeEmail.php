@@ -23,9 +23,7 @@ class SendMemberWelcomeEmail implements ShouldQueue
         public string $temporaryPassword,
         public string $onboardingUrl,
         public string $expiresAt,
-    ) {
-        $this->onQueue('notifications');
-    }
+    ) {}
 
     public function retryUntil(): DateTimeInterface
     {

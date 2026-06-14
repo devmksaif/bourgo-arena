@@ -17,10 +17,7 @@ class SendMemberWelcomePush implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public int $memberId)
-    {
-        $this->onQueue('notifications');
-    }
+    public function __construct(public int $memberId) {}
 
     public function retryUntil(): DateTimeInterface
     {
