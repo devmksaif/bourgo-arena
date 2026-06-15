@@ -111,8 +111,8 @@ class AddMemberFlyout extends Component
                 MemberNotification::query()->create([
                     'member_id' => $member->id,
                     'type' => 'member_welcome',
-                    'title' => 'Welcome to Bourgo Arena',
-                    'message' => 'Your account has been created. Complete your password setup within 24 hours.',
+                    'title' => __('Welcome to Bourgo Arena'),
+                    'message' => __('Your account has been created. Complete your password setup within 24 hours.'),
                     'channel' => 'in_app',
                     'status' => 'delivered',
                     'is_read' => false,

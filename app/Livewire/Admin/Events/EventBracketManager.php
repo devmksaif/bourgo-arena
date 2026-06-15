@@ -41,13 +41,13 @@ class EventBracketManager extends Component
         $action->execute($this->event);
 
         $this->checkBracketExists();
-        Flux::toast('Bracket generated successfully.', variant: 'success');
+        Flux::toast(__('Bracket generated successfully.'), variant: 'success');
     }
 
     public function publishBracket()
     {
         NotifyBracketPublishedJob::dispatch($this->event);
-        Flux::toast('Bracket published! Participants have been notified.', variant: 'success');
+        Flux::toast(__('Bracket published! Participants have been notified.'), variant: 'success');
     }
 
     public function openAdvanceModal($matchId)
@@ -72,7 +72,7 @@ class EventBracketManager extends Component
                 $action = new AdvanceMatchWinnerAction;
                 $action->execute($match, $this->winnerId, $this->matchScore);
             });
-            Flux::toast('Match winner advanced successfully.', variant: 'success');
+            Flux::toast(__('Match winner advanced successfully.'), variant: 'success');
         } catch (\Exception $e) {
             Flux::toast($e->getMessage(), variant: 'danger');
         }

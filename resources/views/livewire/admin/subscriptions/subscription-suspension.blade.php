@@ -24,7 +24,7 @@
                 </div>
                 <div>
                     <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Status') }}</dt>
-                    <dd class="capitalize text-zinc-800 dark:text-zinc-200">{{ $this->selectedSubscription->status }}</dd>
+                    <dd class="capitalize text-zinc-800 dark:text-zinc-200">{{ __($this->selectedSubscription->status) }}</dd>
                 </div>
                 <div>
                     <dt class="text-zinc-500 dark:text-zinc-400">{{ __('Starts At') }}</dt>
@@ -71,7 +71,7 @@
                     @foreach ($this->selectedSubscription->auditLogs as $log)
                         <li class="rounded-lg border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-700">
                             <div class="flex items-center justify-between gap-3">
-                                <span class="font-medium capitalize text-zinc-900 dark:text-zinc-100">{{ $log->action }}</span>
+                                <span class="font-medium capitalize text-zinc-900 dark:text-zinc-100">{{ __($log->action) }}</span>
                                 <span class="text-xs text-zinc-500 dark:text-zinc-400">{{ $log->performed_at->toDateTimeString() }}</span>
                             </div>
                             <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-300">

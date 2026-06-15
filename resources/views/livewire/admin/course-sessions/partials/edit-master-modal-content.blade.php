@@ -27,7 +27,7 @@
                 </flux:field>
                 <flux:field>
                     <flux:label>{{ __('Duration') }}</flux:label>
-                    <flux:input type="number" wire:model="sessionDurationMinutes" min="15" suffix="min" required />
+                    <flux:input type="number" wire:model="sessionDurationMinutes" min="15" :suffix="__('min')" required />
                     <div class="min-h-[20px]"><flux:error name="sessionDurationMinutes" /></div>
                 </flux:field>
             </div>

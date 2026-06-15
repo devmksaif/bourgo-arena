@@ -9,7 +9,7 @@
         <div class="space-y-3">
             <div class="flex items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800">
                 <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Gender') }}</span>
-                <span class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ ucfirst($member->gender ?? 'N/A') }}</span>
+                <span class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ ucfirst($member->gender ?? __('N/A')) }}</span>
             </div>
             <div class="flex items-center justify-between py-2 border-b border-zinc-100 dark:border-zinc-800">
                 <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ __('Date of Birth') }}</span>

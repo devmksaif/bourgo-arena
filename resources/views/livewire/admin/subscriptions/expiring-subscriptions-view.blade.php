@@ -23,7 +23,7 @@
                     <flux:select wire:model.live="planId">
                         <option value="">{{ __('All plans') }}</option>
                         @foreach ($plans as $plan)
-                            <option value="{{ $plan->id }}">{{ $plan->name }}</option>
+                            <option value="{{ $plan->id }}">{{ __($plan->name) }}</option>
                         @endforeach
                     </flux:select>
                 </flux:field>
@@ -34,7 +34,7 @@
                     <flux:label>{{ __('Expiry window') }}</flux:label>
                     <flux:select wire:model.live="daysWindow">
                         @foreach ($expiryWindows as $value => $label)
-                            <option value="{{ $value }}">{{ $label }}</option>
+                            <option value="{{ $value }}">{{ __($label) }}</option>
                         @endforeach
                     </flux:select>
                 </flux:field>
@@ -77,7 +77,7 @@
                             </div>
                         </td>
                         <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
-                            {{ $subscription->plan->name }}
+                            {{ __($subscription->plan->name) }}
                         </td>
                         <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
                             {{ $subscription->ends_at?->toDateString() }}

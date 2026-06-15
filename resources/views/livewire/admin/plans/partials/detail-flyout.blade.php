@@ -18,7 +18,7 @@
                 <div class="flex items-center justify-between border-b border-zinc-200 pb-5 dark:border-zinc-700">
                     <div class="space-y-1">
                         <div class="text-xs uppercase tracking-wider font-semibold text-zinc-500 dark:text-zinc-400">{{ __('Price') }}</div>
-                        <div class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{{ number_format((float) $this->detailPlan->price, 2) }} <span class="text-sm font-medium text-zinc-500">TND</span></div>
+                        <div class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">{{ number_format((float) $this->detailPlan->price, 2) }} <span class="text-sm font-medium text-zinc-500">{{ __('TND') }}</span></div>
                     </div>
                     <div class="text-right space-y-1">
                         <div class="text-xs uppercase tracking-wider font-semibold text-zinc-500 dark:text-zinc-400">{{ __('Duration') }}</div>

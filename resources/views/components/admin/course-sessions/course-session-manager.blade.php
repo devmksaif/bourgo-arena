@@ -181,7 +181,7 @@
                                             {{ \Carbon\Carbon::parse($session->starts_at)->format('H:i') }}
                                         </span>
                                         <span class="text-[10px] font-medium text-zinc-400">
-                                            {{ $session->duration_minutes }}m
+                                            {{ $session->duration_minutes }}{{ __('min') }}
                                         </span>
                                     </div>
                                 </div>

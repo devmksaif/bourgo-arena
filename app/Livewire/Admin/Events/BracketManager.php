@@ -29,7 +29,7 @@ class BracketManager extends Component
     public function generateBracket()
     {
         if ($this->event->matches()->count() > 0) {
-            $this->addError('bracket', 'Bracket is already generated.');
+            $this->addError('bracket', __('Bracket is already generated.'));
 
             return;
         }
@@ -42,7 +42,7 @@ class BracketManager extends Component
 
         $count = $participants->count();
         if ($count < 2) {
-            $this->addError('bracket', 'Not enough approved participants to generate a bracket.');
+            $this->addError('bracket', __('Not enough approved participants to generate a bracket.'));
 
             return;
         }

@@ -141,7 +141,7 @@
                                     >
                                         <span class="tabular-nums">{{ \Carbon\Carbon::parse($session->starts_at)->format('H:i') }}</span>
                                         <span class="mx-1 opacity-50">&middot;</span>
-                                        <span>{{ $session->duration_minutes }}m</span>
+                                        <span>{{ $session->duration_minutes }}{{ __('min') }}</span>
                                     </button>
                                 @endforeach
                             </div>
@@ -238,7 +238,7 @@
                                         >
                                             <span class="tabular-nums">{{ \Carbon\Carbon::parse($session->starts_at)->format('H:i') }}</span>
                                             <span class="mx-1 opacity-50">&middot;</span>
-                                            <span>{{ $session->duration_minutes }}m</span>
+                                            <span>{{ $session->duration_minutes }}{{ __('min') }}</span>
                                         </button>
                                     @endforeach
 

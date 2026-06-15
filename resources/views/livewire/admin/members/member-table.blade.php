@@ -123,7 +123,7 @@
                     label="{{ __('Amount of Points') }}" 
                     type="number" 
                     wire:model="loyaltyAdjustmentAmount" 
-                    placeholder="e.g. 500"
+                    placeholder="{{ __('e.g. 500') }}"
                     required
                 />
 

@@ -102,7 +102,7 @@
                             </div>
                         </td>
                         <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $subscription->plan?->name ?? __('Unknown') }}</td>
-                        <td class="px-4 py-3 capitalize text-zinc-700 dark:text-zinc-200">{{ $subscription->status }}</td>
+                        <td class="px-4 py-3 capitalize text-zinc-700 dark:text-zinc-200">{{ __($subscription->status) }}</td>
                         <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $subscription->starts_at?->toDateString() }}</td>
                         <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $subscription->ends_at?->toDateString() }}</td>
                         <td class="px-4 py-3 text-right">
@@ -247,7 +247,7 @@
                                 {{ __('Method') }}
                             </div>
                             <div class="text-base font-semibold capitalize text-zinc-900 dark:text-zinc-100">
-                                {{ $this->previewSubscription->payment_method }}
+                                {{ __($this->previewSubscription->payment_method) }}
                             </div>
                         </div>
 

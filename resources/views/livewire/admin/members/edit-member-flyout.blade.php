@@ -29,7 +29,7 @@
                     <flux:input 
                         wire:model="phone" 
                         type="text" 
-                        placeholder="+216 23 456 789" 
+                        placeholder="{{ __('+216 23 456 789') }}" 
                         autocomplete="tel" 
                         :required="!$member?->isChild()" 
                     />

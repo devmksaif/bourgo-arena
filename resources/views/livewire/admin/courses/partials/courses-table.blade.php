@@ -163,7 +163,7 @@
                     <div class="mt-auto pt-5 flex items-center justify-between">
                         <x-ui.dashboard.status-badge
                             :status="$course->status"
-                            :label="ucfirst($course->status)"
+                            :label="__(ucfirst($course->status))"
                             :color="match($course->status) {
                                 'active' => 'green',
                                 'archived' => 'orange',

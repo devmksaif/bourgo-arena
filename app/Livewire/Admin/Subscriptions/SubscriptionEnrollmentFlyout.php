@@ -182,7 +182,7 @@ class SubscriptionEnrollmentFlyout extends Component
             );
 
             $this->dispatch('subscription-created', memberId: $member->id, subscriptionId: $subscription->id);
-            $this->dispatch('toast', message: 'Subscription enrolled successfully', type: 'success');
+            $this->dispatch('toast', message: __('Subscription enrolled successfully'), type: 'success');
         } catch (ValidationException $exception) {
             throw $exception;
         } catch (Throwable $exception) {

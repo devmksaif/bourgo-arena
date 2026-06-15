@@ -198,7 +198,7 @@
                                 'active' => __('Active'),
                                 'inactive' => __('Inactive'),
                                 'archived' => __('Archived'),
-                                default => ucfirst($service->status),
+                                default => __(ucfirst($service->status)),
                             }"
                             :color="match($service->status) {
                                 'active' => 'green',
@@ -465,7 +465,7 @@
                     <div class="absolute top-6 left-6">
                         <x-ui.dashboard.status-badge
                             :status="$viewingService->status"
-                            :label="ucfirst($viewingService->status)"
+                            :label="__(ucfirst($viewingService->status))"
                             :color="match($viewingService->status) {
                                 'active' => 'green',
                                 'inactive' => 'gray',

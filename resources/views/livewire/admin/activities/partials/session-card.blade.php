@@ -46,7 +46,7 @@
                     {{ \Carbon\Carbon::parse($session->starts_at)->format('H:i') }}
                 </span>
                 <span class="text-[10px] font-medium text-zinc-400">
-                    {{ $session->duration_minutes }}m
+                    {{ $session->duration_minutes }}{{ __('min') }}
                 </span>
             </div>
         </div>
@@ -66,7 +66,7 @@
 
             <div class="flex items-center gap-2">
                 <span class="text-[10px] font-bold text-zinc-600 dark:text-zinc-300">
-                    {{ \Carbon\Carbon::parse($session->starts_at)->format('H:i') }} &middot; {{ $session->duration_minutes }}m
+                    {{ \Carbon\Carbon::parse($session->starts_at)->format('H:i') }} &middot; {{ $session->duration_minutes }}{{ __('min') }}
                 </span>
             </div>
         </div>

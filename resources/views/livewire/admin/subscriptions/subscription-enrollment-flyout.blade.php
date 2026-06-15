@@ -41,7 +41,7 @@
                         <flux:select wire:model.live="planId" placeholder="{{ __('Select a plan...') }}">
                             @foreach ($this->plans as $plan)
                                 <flux:select.option value="{{ $plan->id }}">
-                                    {{ __($plan->name) }} ({{ number_format((float) $plan->price, 3) }} TND)
+                                    {{ __($plan->name) }} ({{ number_format((float) $plan->price, 3) }} {{ __('TND') }})
                                 </flux:select.option>
                             @endforeach
                         </flux:select>

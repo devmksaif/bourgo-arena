@@ -159,7 +159,7 @@
                                         <span class="text-zinc-300 dark:text-zinc-700">•</span> <span>{{ number_format($result->price, 0) }} {{ __('TND') }}</span>
                                     @elseif($activeTab === 'activities')
                                         <span>{{ $result->subtitle }}</span>
-                                        <span class="text-zinc-300 dark:text-zinc-700">•</span> <span>{{ number_format($result->base_price, 0) }} TND</span>
+                                        <span class="text-zinc-300 dark:text-zinc-700">•</span> <span>{{ number_format($result->base_price, 0) }} {{ __('TND') }}</span>
                                     @endif
                                 </div>
                             </div>

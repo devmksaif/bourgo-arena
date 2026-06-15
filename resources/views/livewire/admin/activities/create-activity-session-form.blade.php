@@ -36,7 +36,7 @@
 
                     <flux:field>
                         <flux:label>{{ __('Duration (min)') }}</flux:label>
-                        <flux:input type="number" wire:model="duration_minutes" min="15" required placeholder="60" />
+                        <flux:input type="number" wire:model="duration_minutes" min="15" required placeholder="{{ __('60') }}" />
                         <div class="min-h-[20px]">
                             <flux:error name="duration_minutes" />
                         </div>

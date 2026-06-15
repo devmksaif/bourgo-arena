@@ -202,7 +202,7 @@
                             <div class="min-w-0">
                                 <div class="text-[10px] font-medium uppercase tracking-wider text-zinc-500">{{ __('Deadline') }}</div>
                                 <div class="text-sm font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                                    {{ $event->registration_deadline ? $event->registration_deadline->format('M d') : '-' }}
+                                    {{ $event->registration_deadline ? $event->registration_deadline->format('M d') : __('N/A') }}
                                 </div>
                             </div>
                         </div>
@@ -212,11 +212,11 @@
                     <div class="mt-4 space-y-2">
                         <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                             <flux:icon name="calendar" variant="mini" class="size-4" />
-                            <span>{{ __('Start') }}: {{ $event->start_date ? $event->start_date->format('M d, Y') : '-' }}</span>
+                            <span>{{ __('Start') }}: {{ $event->start_date ? $event->start_date->format('M d, Y') : __('N/A') }}</span>
                         </div>
                         <div class="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                             <flux:icon name="calendar" variant="mini" class="size-4" />
-                            <span>{{ __('End') }}: {{ $event->end_date ? $event->end_date->format('M d, Y') : '-' }}</span>
+                            <span>{{ __('End') }}: {{ $event->end_date ? $event->end_date->format('M d, Y') : __('N/A') }}</span>
                         </div>
                     </div>
 

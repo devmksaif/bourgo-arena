@@ -12,7 +12,7 @@
                 <flux:select wire:model.live="composeTypeId" placeholder="{{ __('Select a type...') }}" required>
                     @foreach ($types->where('is_active', true) as $type)
                         <flux:select.option value="{{ $type->id }}">
-                            {{ $type->name }} ({{ ucfirst($type->category) }})
+                            {{ $type->name }} ({{ __(ucfirst($type->category)) }})
                         </flux:select.option>
                     @endforeach
                 </flux:select>

@@ -252,7 +252,7 @@
 
                     <flux:field>
                         <flux:label>{{ __('Base Price') }}</flux:label>
-                        <flux:input wire:model="basePrice" type="text" inputmode="decimal" placeholder="{{ __('50.000') }}" required suffix="TND" />
+                        <flux:input wire:model="basePrice" type="text" inputmode="decimal" placeholder="{{ __('50.000') }}" required :suffix="__('TND')" />
                         <div class="min-h-[20px]"><flux:error name="basePrice" /></div>
                     </flux:field>
 

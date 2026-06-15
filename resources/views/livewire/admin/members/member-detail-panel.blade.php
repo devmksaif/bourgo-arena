@@ -21,7 +21,7 @@
                                 <flux:badge variant="subtle" size="xs" class="capitalize">{{ $member->account_type_label }}</flux:badge>
                                 <x-ui.dashboard.status-badge
                                     :status="$member->status"
-                                    :label="ucfirst($member->status)"
+                                    :label="__(ucfirst($member->status))"
                                     :color="match ($member->status) {
                                         'active' => 'green',
                                         'suspended' => 'red',

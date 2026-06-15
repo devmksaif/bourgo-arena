@@ -129,7 +129,7 @@ class MemberTable extends Component
                 return;
             }
 
-            fputcsv($output, ['Name', 'Email', 'Phone', 'Status', 'Plan']);
+            fputcsv($output, [__('Name'), __('Email'), __('Phone'), __('Status'), __('Plan')]);
 
             $membersQuery->chunkById(200, function (Collection $members) use ($output): void {
                 foreach ($members as $member) {
@@ -138,7 +138,7 @@ class MemberTable extends Component
                         $member->email,
                         $member->phone,
                         $member->status,
-                        $member->validSubscriptions->first()?->plan?->name ?? 'No active plan',
+                        $member->validSubscriptions->first()?->plan?->name ?? __('No active plan'),
                     ]);
                 }
             });
@@ -179,7 +179,7 @@ class MemberTable extends Component
 
         if ($member->status === 'suspended') {
             $this->showSuspendModal = false;
-            $this->dispatch('toast', message: 'Member is already suspended.', type: 'info');
+            $this->dispatch('toast', message: __('Member is already suspended.'), type: 'info');
 
             return;
         }
@@ -188,7 +188,7 @@ class MemberTable extends Component
 
         $this->showSuspendModal = false;
         $this->dispatch('member-updated', memberId: $member->id);
-        $this->dispatch('toast', message: 'Member suspended successfully.', type: 'success');
+        $this->dispatch('toast', message: __('Member suspended successfully.'), type: 'success');
     }
 
     public function confirmActivate(int $id): void
@@ -204,7 +204,7 @@ class MemberTable extends Component
 
         if ($member->status === 'active') {
             $this->showActivateModal = false;
-            $this->dispatch('toast', message: 'Member is already active.', type: 'info');
+            $this->dispatch('toast', message: __('Member is already active.'), type: 'info');
 
             return;
         }
@@ -213,7 +213,7 @@ class MemberTable extends Component
 
         $this->showActivateModal = false;
         $this->dispatch('member-updated', memberId: $member->id);
-        $this->dispatch('toast', message: 'Member activated successfully.', type: 'success');
+        $this->dispatch('toast', message: __('Member activated successfully.'), type: 'success');
     }
 
     public function confirmDelete(int $id): void
@@ -235,7 +235,7 @@ class MemberTable extends Component
 
         $this->showDeleteModal = false;
         $this->dispatch('member-updated', memberId: $this->actionMemberId);
-        $this->dispatch('toast', message: 'Member deleted successfully.', type: 'success');
+        $this->dispatch('toast', message: __('Member deleted successfully.'), type: 'success');
     }
 
     public function openLoyaltyModal(int $memberId, string $type): void

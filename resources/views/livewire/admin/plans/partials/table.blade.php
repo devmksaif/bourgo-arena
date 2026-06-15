@@ -100,11 +100,11 @@
                 <div class="mt-5 grid grid-cols-3 gap-2 py-3">
                     <div class="text-center">
                         <div class="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ __('Price') }}</div>
-                        <div class="mt-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ number_format((float) $plan->price, 0) }} <span class="text-[10px] font-medium">TND</span></div>
+                        <div class="mt-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ number_format((float) $plan->price, 0) }} <span class="text-[10px] font-medium">{{ __('TND') }}</span></div>
                     </div>
                     <div class="text-center">
                         <div class="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ __('Duration') }}</div>
-                        <div class="mt-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ $plan->duration_days }} <span class="text-[10px] font-medium">days</span></div>
+                        <div class="mt-1 text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ $plan->duration_days }} <span class="text-[10px] font-medium">{{ __('days') }}</span></div>
                     </div>
                     <div class="text-center">
                         <div class="text-[10px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ __('Subs') }}</div>

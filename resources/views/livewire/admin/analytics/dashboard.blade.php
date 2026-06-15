@@ -38,7 +38,7 @@
                             <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Revenue (MTD)') }}</p>
                             <p class="text-xs text-zinc-400 dark:text-zinc-500">{{ __('Excludes loyalty points redemptions') }}</p>
                             <h3 class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
-                                {{ number_format($kpiData['revenue_mtd'] ?? 0, 3) }}<span class="text-lg font-normal text-zinc-400"> TND</span>
+                                {{ number_format($kpiData['revenue_mtd'] ?? 0, 3) }}<span class="text-lg font-normal text-zinc-400"> {{ __('TND') }}</span>
                         </h3>
                     </div>
                     <div class="flex size-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
@@ -118,7 +118,7 @@
                         <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">{{ __('Today\'s Occupancy') }}</p>
                         <h3 class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
                             {{ number_format($kpiData['today_occupancy'] ?? 0) }}
-                            <span class="text-lg font-normal text-zinc-400">avg</span>
+                            <span class="text-lg font-normal text-zinc-400">{{ __('avg') }}</span>
                         </h3>
                     </div>
                     <div class="flex size-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">
@@ -260,9 +260,9 @@
                                 continue;
                             }
                             $cleanedLabels[] = match ($label) {
-                                'konnect' => 'Konnect',
-                                'cash' => 'Cash / Manual',
-                                null, '' => 'Other',
+                                'konnect' => __('Konnect'),
+                                'cash' => __('Cash / Manual'),
+                                null, '' => __('Other'),
                                 default => $label,
                             };
                             $cleanedValues[] = $chartData['values'][$i] ?? 0;
@@ -388,7 +388,7 @@
                                     <p class="text-xs text-zinc-500 dark:text-zinc-400">
                                         {{ $event['participants_count'] }}/{{ $event['max_participants'] ?? '∞' }}
                                         @if (($event['days_until'] ?? 0) > 0)
-                                            &middot; {{ $event['days_until'] }}d
+                                            &middot; {{ $event['days_until'] }}{{ __('d') }}
                                         @elseif (($event['days_until'] ?? null) === 0)
                                             &middot; <span class="font-medium text-emerald-600 dark:text-emerald-400">{{ __('Today') }}</span>
                                         @endif
@@ -423,7 +423,7 @@
                                 @php
                                     $urgencyColor = $sub['days_remaining'] <= 1 ? 'rose' : ($sub['days_remaining'] <= 3 ? 'amber' : 'emerald');
                                 @endphp
-                                <x-ui.dashboard.status-badge :status="$urgencyColor" :label="$sub['days_remaining'] . 'd'" size="sm" />
+                                <x-ui.dashboard.status-badge :status="$urgencyColor" :label="$sub['days_remaining'] . __('d')" size="sm" />
                             </div>
                         @endforeach
                     </div>

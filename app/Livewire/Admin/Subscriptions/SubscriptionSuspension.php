@@ -64,7 +64,7 @@ class SubscriptionSuspension extends Component
         $subscription = $this->selectedSubscription;
 
         if ($subscription === null) {
-            $this->addError('subscriptionId', 'Select a subscription first.');
+            $this->addError('subscriptionId', __('Select a subscription first.'));
 
             return;
         }
@@ -72,7 +72,7 @@ class SubscriptionSuspension extends Component
         $this->validate($this->suspendRules());
 
         if ($subscription->status !== 'active') {
-            $this->addError('subscriptionId', 'Only active subscriptions can be suspended.');
+            $this->addError('subscriptionId', __('Only active subscriptions can be suspended.'));
 
             return;
         }
@@ -95,7 +95,7 @@ class SubscriptionSuspension extends Component
         $this->action = '';
 
         $this->dispatch('subscription-updated', subscriptionId: $subscription->id);
-        $this->dispatch('toast', message: 'Subscription suspended successfully', type: 'success');
+        $this->dispatch('toast', message: __('Subscription suspended successfully'), type: 'success');
     }
 
     public function resume(ResumeSubscriptionAction $resumeAction): void
@@ -105,13 +105,13 @@ class SubscriptionSuspension extends Component
         $subscription = $this->selectedSubscription;
 
         if ($subscription === null) {
-            $this->addError('subscriptionId', 'Select a subscription first.');
+            $this->addError('subscriptionId', __('Select a subscription first.'));
 
             return;
         }
 
         if ($subscription->status !== 'suspended') {
-            $this->addError('subscriptionId', 'Only suspended subscriptions can be resumed.');
+            $this->addError('subscriptionId', __('Only suspended subscriptions can be resumed.'));
 
             return;
         }
@@ -131,7 +131,7 @@ class SubscriptionSuspension extends Component
         $this->action = '';
 
         $this->dispatch('subscription-updated', subscriptionId: $subscription->id);
-        $this->dispatch('toast', message: 'Subscription resumed successfully', type: 'success');
+        $this->dispatch('toast', message: __('Subscription resumed successfully'), type: 'success');
     }
 
     #[Computed]

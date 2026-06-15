@@ -39,14 +39,14 @@
                     </flux:field>
                     <flux:field>
                         <flux:label>{{ __('Duration') }}</flux:label>
-                        <flux:input type="number" wire:model="duration_minutes" min="1" suffix="min" required />
+                        <flux:input type="number" wire:model="duration_minutes" min="1" :suffix="__('min')" required />
                         <div class="min-h-[20px]"><flux:error name="duration_minutes" /></div>
                     </flux:field>
                 </div>
 
                 <flux:field>
                     <flux:label>{{ __('Total Capacity') }}</flux:label>
-                    <flux:input type="number" wire:model="capacity" min="1" required icon="users" placeholder="20" />
+                    <flux:input type="number" wire:model="capacity" min="1" required icon="users" placeholder="{{ __('20') }}" />
                     <div class="min-h-[20px]"><flux:error name="capacity" /></div>
                 </flux:field>
             </div>

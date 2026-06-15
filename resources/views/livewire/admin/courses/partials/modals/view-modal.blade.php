@@ -64,7 +64,7 @@
                 <div class="absolute top-6 left-6">
                     <x-ui.dashboard.status-badge
                         :status="$viewingCourse->status"
-                        :label="ucfirst($viewingCourse->status)"
+                        :label="__(ucfirst($viewingCourse->status))"
                         :color="match($viewingCourse->status) {
                             'active' => 'green',
                             'inactive' => 'gray',

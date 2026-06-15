@@ -72,10 +72,10 @@
                             </div>
                             <div>
                                 <div class="text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $reservation->member?->name }}</div>
-                                <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ $reservation->status }}</div>
+                                <div class="text-xs text-zinc-500 dark:text-zinc-400">{{ __($reservation->status) }}</div>
                             </div>
                         </div>
-                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ number_format((float) $reservation->price, 2) }} TND</span>
+                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ number_format((float) $reservation->price, 2) }} {{ __('TND') }}</span>
                     </div>
                 @empty
                     <div class="py-8 text-center">

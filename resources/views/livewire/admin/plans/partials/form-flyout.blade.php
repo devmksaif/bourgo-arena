@@ -33,7 +33,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 items-start gap-4 w-full">
             <flux:field>
                 <flux:label>{{ __('Price (TND)') }}</flux:label>
-                <flux:input wire:model="price" type="text" inputmode="decimal" placeholder="129.000" required />
+                <flux:input wire:model="price" type="text" inputmode="decimal" placeholder="{{ __('129.000') }}" required />
                 <div class="min-h-[20px]"><flux:error name="price" /></div>
             </flux:field>
             <flux:field>

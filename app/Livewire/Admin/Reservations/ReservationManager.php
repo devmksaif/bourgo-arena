@@ -247,7 +247,7 @@ class ReservationManager extends Component
 
                 if ($alreadyReserved) {
                     throw ValidationException::withMessages([
-                        'editActivitySessionId' => ['This activity session is already reserved for this date.'],
+                        'editActivitySessionId' => [__('This activity session is already reserved for this date.')],
                     ]);
                 }
             }

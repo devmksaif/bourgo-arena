@@ -126,12 +126,12 @@ class SubscriptionTable extends Component
 
         return response()->stream(function () use ($subscriptions) {
             $file = fopen('php://output', 'w');
-            fputcsv($file, ['Member', 'Plan', 'Status', 'Start Date', 'End Date']);
+            fputcsv($file, [__('Member'), __('Plan'), __('Status'), __('Start Date'), __('End Date')]);
 
             foreach ($subscriptions as $sub) {
                 fputcsv($file, [
-                    $sub->member ? $sub->member->name : 'Unknown',
-                    $sub->plan ? __($sub->plan->name) : 'Unknown',
+                    $sub->member ? $sub->member->name : __('Unknown'),
+                    $sub->plan ? __($sub->plan->name) : __('Unknown'),
                     ucfirst($sub->status),
                     $sub->starts_at ? $sub->starts_at->format('Y-m-d') : '',
                     $sub->ends_at ? $sub->ends_at->format('Y-m-d') : '',

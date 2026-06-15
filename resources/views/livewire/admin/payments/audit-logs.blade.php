@@ -111,7 +111,7 @@
                             </td>
                             <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ number_format((float) $log->amount, 3) }} TND</span>
+                                    <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ number_format((float) $log->amount, 3) }} {{ __('TND') }}</span>
                                     <span class="text-xs text-zinc-500">{{ __('Recorded :date', ['date' => $log->created_at?->format('M d, Y') ?? '—']) }}</span>
                                 </div>
                             </td>
@@ -217,7 +217,7 @@
                             </td>
                             <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ number_format((float) $payment->amount, 3) }} TND</span>
+                                    <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ number_format((float) $payment->amount, 3) }} {{ __('TND') }}</span>
                                     <span class="text-xs text-zinc-500">{{ __('Country') }}: {{ $payment->country_code ?? '—' }}</span>
                                 </div>
                             </td>
@@ -477,7 +477,7 @@
                                     </flux:text>
                                 </div>
                                 <flux:text size="sm" variant="subtle" class="mt-1">
-                                    {{ __('Rate') }}: {{ $this->selectedLoyaltyAuditLog->metadata['conversion_rate'] ?? 100 }} pts = 1 TND
+                                    {{ __('Rate') }}: {{ $this->selectedLoyaltyAuditLog->metadata['conversion_rate'] ?? 100 }} {{ __('pts = 1 TND') }}
                                 </flux:text>
                             </div>
 

@@ -30,7 +30,7 @@
                                 <flux:badge size="sm" variant="pill" color="indigo">{{ __('Parent/Guardian') }}</flux:badge>
                             </td>
                             <td class="px-4 py-3">
-                                <flux:badge size="sm" variant="subtle" class="capitalize">{{ $member->parent->status }}</flux:badge>
+                                <flux:badge size="sm" variant="subtle" class="capitalize">{{ __($member->parent->status) }}</flux:badge>
                             </td>
                             <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                                 {{ $member->parent->validSubscriptions->first()?->plan?->name ?? __('No active plan') }}
@@ -54,7 +54,7 @@
                                 <flux:badge size="sm" variant="pill" color="zinc">{{ __('Child/Dependent') }}</flux:badge>
                             </td>
                             <td class="px-4 py-3">
-                                <flux:badge size="sm" variant="subtle" class="capitalize">{{ $child->status }}</flux:badge>
+                                <flux:badge size="sm" variant="subtle" class="capitalize">{{ __($child->status) }}</flux:badge>
                             </td>
                             <td class="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                                 {{ $child->validSubscriptions->first()?->plan?->name ?? __('No active plan') }}

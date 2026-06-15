@@ -251,7 +251,7 @@
                             @foreach ($this->availableSessions as $session)
                                 <option value="{{ $session->id }}">
                                     {{ Carbon\Carbon::getDays()[$session->day_of_week] ?? '' }} — {{ substr($session->starts_at, 0, 5) }}
-                                    ({{ $session->duration_minutes }} min / {{ __('Capacity') }}: {{ $session->activity?->capacity }})
+                                    ({{ $session->duration_minutes }} {{ __('min') }} / {{ __('Capacity') }}: {{ $session->activity?->capacity }})
                                 </option>
                             @endforeach
                         </flux:select>
@@ -327,7 +327,7 @@
                             @foreach ($this->editAvailableSessions as $session)
                                 <option value="{{ $session->id }}">
                                     {{ Carbon\Carbon::getDays()[$session->day_of_week] ?? '' }} — {{ substr($session->starts_at, 0, 5) }}
-                                    ({{ $session->duration_minutes }} min / {{ __('Capacity') }}: {{ $session->activity?->capacity }})
+                                    ({{ $session->duration_minutes }} {{ __('min') }} / {{ __('Capacity') }}: {{ $session->activity?->capacity }})
                                 </option>
                             @endforeach
                         </flux:select>

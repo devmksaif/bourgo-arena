@@ -165,8 +165,8 @@ class Index extends Component
         $this->validate([
             'banReason' => ['required', 'string', 'min:8', 'regex:/^[a-zA-Z\s]+$/'],
         ], [
-            'banReason.regex' => 'The reason must only contain alphabetic characters and spaces.',
-            'banReason.min' => 'The reason must be at least 8 characters long.',
+            'banReason.regex' => __('The reason must only contain alphabetic characters and spaces.'),
+            'banReason.min' => __('The reason must be at least 8 characters long.'),
         ]);
 
         if ($this->selectedManager && $this->selectedManager->id !== Auth::id()) {

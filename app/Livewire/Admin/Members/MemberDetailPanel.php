@@ -161,11 +161,11 @@ class MemberDetailPanel extends Component
 
     private function resolveSelectedMember(): Member
     {
-        abort_if($this->memberId === null, 404, 'No member selected.');
+        abort_if($this->memberId === null, 404, __('No member selected.'));
 
         $member = Member::query()->find($this->memberId);
 
-        abort_if($member === null, 404, 'Member not found.');
+        abort_if($member === null, 404, __('Member not found.'));
 
         return $member;
     }

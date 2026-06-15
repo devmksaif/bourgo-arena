@@ -43,7 +43,7 @@
                                 <div class="flex justify-between items-center px-2 py-1.5 rounded {{ $match->winner_id === $match->participant1_id ? 'bg-blue-50 dark:bg-blue-900/20 font-bold' : '' }}">
                                     <span class="truncate text-sm">
                                         @if($match->participant1)
-                                            {{ $match->participant1->user?->name ?? 'TBD' }} 
+                                            {{ $match->participant1->user?->name ?? __('TBD') }} 
                                             @if($match->participant1->team)
                                                 <span class="text-xs text-zinc-400">({{ $match->participant1->team->name }})</span>
                                             @endif
@@ -57,7 +57,7 @@
                                 <div class="flex justify-between items-center px-2 py-1.5 rounded {{ $match->winner_id === $match->participant2_id ? 'bg-blue-50 dark:bg-blue-900/20 font-bold' : '' }}">
                                     <span class="truncate text-sm">
                                         @if($match->participant2)
-                                            {{ $match->participant2->user?->name ?? 'TBD' }}
+                                            {{ $match->participant2->user?->name ?? __('TBD') }}
                                             @if($match->participant2->team)
                                                 <span class="text-xs text-zinc-400">({{ $match->participant2->team->name }})</span>
                                             @endif
@@ -69,7 +69,7 @@
 
                                 @if($match->score)
                                     <div class="text-center text-xs text-zinc-500 font-medium mt-1">
-                                        Score: {{ $match->score }}
+                                        {{ __('Score') }}: {{ $match->score }}
                                     </div>
                                 @endif
 
@@ -127,7 +127,7 @@
 
                 <flux:field>
                     <flux:label>{{ __('Score') }}</flux:label>
-                    <flux:input wire:model="matchScore" placeholder="e.g. 21-15, 21-18" required />
+                    <flux:input wire:model="matchScore" placeholder="{{ __('e.g. 21-15, 21-18') }}" required />
                     <div class="min-h-[20px]"><flux:error name="matchScore" /></div>
                 </flux:field>
 
