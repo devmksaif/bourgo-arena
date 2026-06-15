@@ -13,6 +13,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 
 class EventRegistrationNotification extends Notification implements ShouldQueue
 {
@@ -29,7 +30,7 @@ class EventRegistrationNotification extends Notification implements ShouldQueue
     public function via(object $notifiable): array
     {
         $recipient = $this->resolveRecipient();
-        $channels = ['database'];
+        $channels = [];
 
         if ($recipient->email_verified_at) {
             $channels[] = 'mail';
@@ -42,12 +43,12 @@ class EventRegistrationNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): mixed
     {
-        $recipient = $this->resolveRecipient();
-        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
-
-        if (blank($notifiable->routeNotificationForMail())) {
+        if (blank(config('mail.default')) || blank($notifiable->routeNotificationForMail())) {
             return null;
         }
+
+        $recipient = $this->resolveRecipient();
+        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
 
         return (new MailMessage)
             ->subject($recipient === $this->member
@@ -60,7 +61,9 @@ class EventRegistrationNotification extends Notification implements ShouldQueue
             ->line($this->status === 'waitlisted'
                 ? __('The event is currently full. You\'ve been placed on the waitlist.')
                 : __('Your registration is pending confirmation.'))
-            ->action(__('View Event'), route('admin.events.index'));
+            ->action(__('View Event'), Route::has('admin.events.index')
+                ? route('admin.events.index')
+                : url('/admin/events'));
     }
 
     public function toSms(object $notifiable): string

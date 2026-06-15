@@ -81,6 +81,7 @@ return [
         ],
 
         'array' => [
+            'transport' => 'array',
         ],
 
         /*

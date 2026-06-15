@@ -13,6 +13,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 
 class SubscriptionActivatedNotification extends Notification implements ShouldQueue
 {
@@ -28,7 +29,7 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
     public function via(object $notifiable): array
     {
         $recipient = $this->resolveRecipient();
-        $channels = ['database'];
+        $channels = [];
 
         if ($recipient->email_verified_at) {
             $channels[] = 'mail';
@@ -41,12 +42,12 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
 
     public function toMail(object $notifiable): mixed
     {
-        $recipient = $this->resolveRecipient();
-        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
-
-        if (blank($notifiable->routeNotificationForMail())) {
+        if (blank(config('mail.default')) || blank($notifiable->routeNotificationForMail())) {
             return null;
         }
+
+        $recipient = $this->resolveRecipient();
+        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
 
         return (new MailMessage)
             ->subject($recipient === $this->member
@@ -57,7 +58,9 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
                 ? __('Your subscription to :plan is now active.', ['plan' => $this->plan->name])
                 : __(":child's subscription to :plan is now active.", ['child' => $name, 'plan' => $this->plan->name]))
             ->line(__('You can now enjoy all the benefits included in your plan.'))
-            ->action(__('View Subscription'), route('admin.subscriptions.dashboard'));
+            ->action(__('View Subscription'), Route::has('admin.subscriptions.dashboard')
+                ? route('admin.subscriptions.dashboard')
+                : url('/admin/subscriptions'));
     }
 
     public function toSms(object $notifiable): string

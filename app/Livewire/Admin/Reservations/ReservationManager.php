@@ -375,7 +375,7 @@ class ReservationManager extends Component
     {
         return Member::query()
             ->orderBy('name')
-            ->limit(100)
+            ->whereNull('deleted_at')
             ->get();
     }
 
@@ -386,7 +386,6 @@ class ReservationManager extends Component
             ->active()
             ->with('service')
             ->orderBy('title')
-            ->limit(100)
             ->get();
     }
 

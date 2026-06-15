@@ -14,6 +14,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 
 class ReservationConfirmedNotification extends Notification implements ShouldQueue
 {
@@ -30,7 +31,7 @@ class ReservationConfirmedNotification extends Notification implements ShouldQue
     public function via(object $notifiable): array
     {
         $recipient = $this->resolveRecipient();
-        $channels = ['database'];
+        $channels = [];
 
         if ($recipient->email_verified_at) {
             $channels[] = 'mail';
@@ -43,13 +44,13 @@ class ReservationConfirmedNotification extends Notification implements ShouldQue
 
     public function toMail(object $notifiable): mixed
     {
+        if (blank(config('mail.default')) || blank($notifiable->routeNotificationForMail())) {
+            return null;
+        }
+
         $recipient = $this->resolveRecipient();
         $name = $recipient === $this->member ? $recipient->name : $this->member->name;
         $activity = $this->session->activity;
-
-        if (blank($notifiable->routeNotificationForMail())) {
-            return null;
-        }
 
         return (new MailMessage)
             ->subject($recipient === $this->member
@@ -68,7 +69,9 @@ class ReservationConfirmedNotification extends Notification implements ShouldQue
                     'date' => $this->date->format('M d, Y'),
                     'time' => Carbon::parse($this->session->starts_at)->format('H:i'),
                 ]))
-            ->action(__('View Reservation'), route('admin.reservations'));
+            ->action(__('View Reservation'), Route::has('admin.reservations')
+                ? route('admin.reservations')
+                : url('/admin/reservations'));
     }
 
     public function toSms(object $notifiable): string
