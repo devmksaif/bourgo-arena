@@ -14,24 +14,32 @@ class EnsureApiAccess
     public function handle(Request $request, Closure $next): Response
     {
         // Bypass for testing environment to avoid breaking existing tests
-        if (config('app.env') === 'testing') {
+        if (config("app.env") === "testing") {
             return $next($request);
         }
 
         // Allow web platform in local and testing environments if enabled in config
-        if (config('app.api_web_platform_enabled') && in_array(config('app.env'), ['local', 'testing']) && ($request->header('X-Platform') === 'web' || $request->header('X-App-Platform') === 'web')) {
+        if (
+            config("app.api_web_platform_enabled") &&
+            in_array(config("app.env"), ["local", "testing"]) &&
+            ($request->header("X-Platform") === "web" ||
+                $request->header("X-App-Platform") === "web")
+        ) {
             return $next($request);
         }
 
         $token = $request->bearerToken();
 
         // Bypass when using the mobile dummy token (local env or device bypass)
-        if ($token === 'local-dummy-token' && (config('app.env') === 'local' || config('app.device_bypass'))) {
+        if (
+            $token === "local-dummy-token" &&
+            (config("app.env") === "local" || config("app.device_bypass"))
+        ) {
             return $next($request);
         }
 
-        if (! $token) {
-            return response()->json(['message' => 'Unauthenticated'], 401);
+        if (!$token) {
+            return response()->json(["message" => "Unauthenticated"], 401);
         }
 
         $deviceToken = DeviceAccessToken::query()
@@ -40,23 +48,35 @@ class EnsureApiAccess
             ->first();
 
         if ($deviceToken) {
-            $deviceId = $request->header('X-Device-ID');
+            $deviceId = $request->header("X-Device-ID");
 
-            if (! $deviceId) {
-                return response()->json(['message' => 'X-Device-ID header is required for device tokens'], 401);
+            if (!$deviceId) {
+                return response()->json(
+                    [
+                        "message" =>
+                            "X-Device-ID header is required for device tokens",
+                    ],
+                    401,
+                );
             }
 
             if ($deviceToken->device_id !== $deviceId) {
-                return response()->json(['message' => 'Token does not match device'], 401);
+                return response()->json(
+                    ["message" => "Token does not match device"],
+                    401,
+                );
             }
 
-            $deviceToken->update(['last_used_at' => now(), 'ip_address' => $request->ip()]);
+            $deviceToken->update([
+                "last_used_at" => now(),
+                "ip_address" => $request->ip(),
+            ]);
 
             if ($deviceToken->member_id) {
                 $member = $deviceToken->member;
 
                 if ($member) {
-                    Auth::guard('sanctum')->setUser($member);
+                    Auth::guard("sanctum")->setUser($member);
                 }
             }
 
@@ -65,8 +85,8 @@ class EnsureApiAccess
 
         $personalAccessToken = PersonalAccessToken::findToken($token);
 
-        if (! $personalAccessToken) {
-            return response()->json(['message' => 'Unauthenticated'], 401);
+        if (!$personalAccessToken) {
+            return response()->json(["message" => "Unauthenticated"], 401);
         }
 
         return $next($request);
