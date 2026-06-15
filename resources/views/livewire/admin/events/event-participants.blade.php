@@ -140,7 +140,7 @@
                         <div class="flex items-center gap-2">
                             <x-ui.dashboard.status-badge
                                 :status="$participant->status"
-                                :label="ucfirst(str_replace('_', ' ', $participant->status))"
+                                :label="__(ucfirst(str_replace('_', ' ', $participant->status)))"
                                 :color="match($participant->status) {
                                     'registered' => 'blue',
                                     'checked_in' => 'green',
@@ -186,7 +186,7 @@
                     </div>
                     <x-ui.dashboard.status-badge
                         :status="$viewingParticipant->status"
-                        :label="ucfirst($viewingParticipant->status)"
+                        :label="__(ucfirst($viewingParticipant->status))"
                         :color="match($viewingParticipant->status) {
                             'registered' => 'blue',
                             'checked_in' => 'green',

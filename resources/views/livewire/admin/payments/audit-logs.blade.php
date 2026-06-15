@@ -117,13 +117,13 @@
                             </td>
                             <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
                                 <span class="inline-flex rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium capitalize text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
-                                    {{ $log->payment_gateway }}
+                                    {{ __($log->payment_gateway) }}
                                 </span>
                             </td>
                             <td class="px-4 py-4 align-top">
                                 <x-ui.dashboard.status-badge
                                     :status="$log->transaction_status"
-                                    :label="ucfirst($log->transaction_status)"
+                                    :label="__(ucfirst($log->transaction_status))"
                                     :color="match ($log->transaction_status) {
                                         'pending' => 'amber',
                                         'success' => 'green',
@@ -212,7 +212,7 @@
                             <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
                                 <div class="flex flex-col">
                                     <span class="font-medium text-zinc-900 dark:text-zinc-100">{{ $payment->reservation?->activity?->title ?? $payment->subscription?->plan?->name ?? '—' }}</span>
-                                    <span class="text-xs text-zinc-500">{{ ucfirst($payment->type) }}</span>
+                                    <span class="text-xs text-zinc-500">{{ __(ucfirst($payment->type)) }}</span>
                                 </div>
                             </td>
                             <td class="px-4 py-4 align-top text-zinc-600 dark:text-zinc-300">
@@ -231,7 +231,7 @@
                             <td class="px-4 py-4 align-top">
                                 <x-ui.dashboard.status-badge
                                     :status="$payment->status"
-                                    :label="ucfirst($payment->status)"
+                                    :label="__(ucfirst($payment->status))"
                                     :color="match ($payment->status) {
                                         'paid' => 'green',
                                         'pending' => 'amber',
@@ -294,7 +294,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <x-ui.dashboard.status-badge
                             :status="$this->selectedTransaction->payment_gateway"
-                            :label="ucfirst(str_replace('_', ' ', $this->selectedTransaction->payment_gateway))"
+                            :label="__(ucfirst(str_replace('_', ' ', $this->selectedTransaction->payment_gateway)))"
                             size="lg"
                             :color="match ($this->selectedTransaction->payment_gateway) {
                                 'konnect' => 'green',
@@ -304,7 +304,7 @@
                         />
                         <x-ui.dashboard.status-badge
                             :status="$this->selectedTransaction->transaction_status"
-                            :label="ucfirst($this->selectedTransaction->transaction_status)"
+                            :label="__(ucfirst($this->selectedTransaction->transaction_status))"
                             size="lg"
                             :color="match ($this->selectedTransaction->transaction_status) {
                                 'success' => 'green',
@@ -330,7 +330,7 @@
                         <flux:text size="sm" variant="subtle" class="uppercase tracking-widest font-medium">{{ __('Gateway') }}</flux:text>
                         <div class="flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
                             <flux:icon name="credit-card" variant="mini" class="size-4 text-zinc-400" />
-                            <span>{{ ucfirst(str_replace('_', ' ', $this->selectedTransaction->payment_gateway)) }}</span>
+                            <span>{{ __(ucfirst(str_replace('_', ' ', $this->selectedTransaction->payment_gateway))) }}</span>
                         </div>
                     </div>
 
@@ -420,7 +420,7 @@
                         />
                         <x-ui.dashboard.status-badge
                             :status="$this->selectedLoyaltyPayment->status"
-                            :label="ucfirst($this->selectedLoyaltyPayment->status)"
+                            :label="__(ucfirst($this->selectedLoyaltyPayment->status))"
                             size="lg"
                             :color="match ($this->selectedLoyaltyPayment->status) {
                                 'paid' => 'green',
@@ -446,7 +446,7 @@
                         <flux:text size="sm" variant="subtle" class="uppercase tracking-widest font-medium">{{ __('Type') }}</flux:text>
                         <div class="flex items-center gap-2 font-semibold text-zinc-900 dark:text-white">
                             <flux:icon name="credit-card" variant="mini" class="size-4 text-zinc-400" />
-                            <span>{{ ucfirst($this->selectedLoyaltyPayment->type) }}</span>
+                            <span>{{ __(ucfirst($this->selectedLoyaltyPayment->type)) }}</span>
                         </div>
                     </div>
 
@@ -516,7 +516,7 @@
                                     <flux:text class="font-semibold text-zinc-900 dark:text-white">
                                         {{ $this->selectedLoyaltyPayment->reservation?->activity?->title ?? $this->selectedLoyaltyPayment->subscription?->plan?->name ?? '—' }}
                                     </flux:text>
-                                    <flux:text size="sm" variant="subtle" class="mt-0.5">{{ ucfirst($this->selectedLoyaltyPayment->type) }}</flux:text>
+                                    <flux:text size="sm" variant="subtle" class="mt-0.5">{{ __(ucfirst($this->selectedLoyaltyPayment->type)) }}</flux:text>
                                 </div>
                             </div>
                         </div>

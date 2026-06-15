@@ -35,7 +35,7 @@
 
                 <div class="rounded-xl border border-zinc-200 bg-zinc-50/50 p-3 dark:border-zinc-700/50 dark:bg-zinc-800/30">
                     <div class="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-1">{{ __('Recurring') }}</div>
-                    <div class="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][$session->day_of_week] }}</div>
+                    <div class="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{{ __(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][$session->day_of_week]) }}</div>
                 </div>
             </div>
 

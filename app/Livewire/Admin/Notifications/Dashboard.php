@@ -12,15 +12,18 @@ use App\Models\NotificationType;
 use App\Services\Admin\NotificationDispatchService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Attributes\Layout;
-use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Notification Center')]
 class Dashboard extends Component
 {
     use AuthorizesRequests, WithPagination;
+
+    public function title(): string
+    {
+        return __('Notification Center');
+    }
 
     // ─── Type CRUD ───────────────────────────────────────
     public string $typeFlyoutMode = 'create';

@@ -132,7 +132,7 @@ class SubscriptionTable extends Component
                 fputcsv($file, [
                     $sub->member ? $sub->member->name : __('Unknown'),
                     $sub->plan ? __($sub->plan->name) : __('Unknown'),
-                    ucfirst($sub->status),
+                    __(ucfirst($sub->status)),
                     $sub->starts_at ? $sub->starts_at->format('Y-m-d') : '',
                     $sub->ends_at ? $sub->ends_at->format('Y-m-d') : '',
                 ]);

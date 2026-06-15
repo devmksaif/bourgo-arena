@@ -48,7 +48,7 @@
                             <h3 class="font-semibold text-zinc-900 dark:text-zinc-100">{{ __($plan->name) }}</h3>
                             <div class="mt-0.5">
                                 @if($plan->service)
-                                    <flux:badge size="sm" color="blue" inset="top bottom">{{ $plan->service->name }}</flux:badge>
+                                    <flux:badge size="sm" color="blue" inset="top bottom">{{ __($plan->service->name) }}</flux:badge>
                                 @else
                                     <span class="text-xs italic text-zinc-400">{{ __('N/A') }}</span>
                                 @endif

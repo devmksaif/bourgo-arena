@@ -74,7 +74,7 @@
                                 @else
                                     <flux:icon.chat-bubble-left-right class="size-3" />
                                 @endif
-                                {{ $log->channel }}
+                                {{ __($log->channel) }}
                             </span>
                         </td>
                         <td class="max-w-xs truncate px-6 py-3.5 text-zinc-700 dark:text-zinc-300">

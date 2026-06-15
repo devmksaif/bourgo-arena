@@ -350,9 +350,9 @@
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-sm font-medium text-zinc-900 dark:text-white">{{ $member['name'] }}</p>
-                                    <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ $member['plan'] ?? __('—') }}</p>
+                                    <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">{{ __($member['plan'] ?? '—') }}</p>
                                 </div>
-                                <x-ui.dashboard.status-badge :status="$member['status'] ?? 'unknown'" size="sm" />
+                                <x-ui.dashboard.status-badge :status="$member['status'] ?? 'unknown'" :label="__(ucfirst($member['status'] ?? 'unknown'))" size="sm" />
                             </div>
                         @endforeach
                     </div>

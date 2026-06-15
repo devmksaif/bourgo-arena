@@ -27,7 +27,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <x-ui.dashboard.status-badge
                             :status="$this->selectedReservation->status"
-                            :label="ucfirst($this->selectedReservation->status)"
+                            :label="__(ucfirst($this->selectedReservation->status))"
                             size="lg"
                             :color="match ($this->selectedReservation->status) {
                                 'confirmed' => 'green',
@@ -38,7 +38,7 @@
 
                         <x-ui.dashboard.status-badge
                             :status="$this->selectedReservation->payment_status"
-                            :label="ucfirst($this->selectedReservation->payment_status)"
+                            :label="__(ucfirst($this->selectedReservation->payment_status))"
                             size="lg"
                             :color="match ($this->selectedReservation->payment_status) {
                                 'paid' => 'green',
@@ -124,7 +124,7 @@
                             <dt class="text-zinc-500 dark:text-zinc-400 font-medium">{{ __('Gender') }}</dt>
                             <dd class="text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                                 <flux:icon name="users" variant="mini" class="size-4 text-zinc-300" />
-                                {{ ucfirst($this->selectedReservation->member?->gender ?? __('N/A')) }}
+                                {{ __(ucfirst($this->selectedReservation->member?->gender ?? 'N/A')) }}
                             </dd>
                         </div>
                     </dl>

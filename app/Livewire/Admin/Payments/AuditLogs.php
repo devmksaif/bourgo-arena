@@ -178,7 +178,7 @@ class AuditLogs extends Component
 
             return response()->streamDownload(function () use ($rows): void {
                 $out = fopen('php://output', 'w');
-                fputcsv($out, ['member_name', 'member_email', 'type', 'item', 'amount_tnd', 'status', 'payment_reference', 'created_at']);
+                fputcsv($out, [__('member_name'), __('member_email'), __('type'), __('item'), __('amount_tnd'), __('status'), __('payment_reference'), __('created_at')]);
 
                 foreach ($rows as $row) {
                     fputcsv($out, [
@@ -203,7 +203,7 @@ class AuditLogs extends Component
 
         return response()->streamDownload(function () use ($rows): void {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['transaction_id', 'user_email', 'amount', 'gateway', 'status', 'created_at', 'ip_address', 'user_agent']);
+            fputcsv($out, [__('transaction_id'), __('user_email'), __('amount'), __('gateway'), __('status'), __('created_at'), __('ip_address'), __('user_agent')]);
 
             foreach ($rows as $row) {
                 fputcsv($out, [

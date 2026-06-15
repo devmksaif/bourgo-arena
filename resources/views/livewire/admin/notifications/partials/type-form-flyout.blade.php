@@ -43,7 +43,7 @@
             <div class="mt-2 flex items-center gap-2">
                 <div class="flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 dark:border-indigo-700 dark:bg-indigo-900/30">
                     <flux:icon :name="$typeIcon" class="size-5 text-indigo-600 dark:text-indigo-400" />
-                    <span class="text-sm font-medium text-indigo-700 dark:text-indigo-300">{{ Str::headline($typeIcon) }}</span>
+                    <span class="text-sm font-medium text-indigo-700 dark:text-indigo-300">{{ __(Str::headline($typeIcon)) }}</span>
                 </div>
                 <button type="button" wire:click="selectIcon('bell')" class="text-xs text-zinc-400 underline transition hover:text-zinc-600 dark:hover:text-zinc-300">
                     {{ __('Reset') }}
@@ -56,7 +56,7 @@
                         type="button"
                         wire:click="selectIcon('{{ $icon }}')"
                         class="flex items-center justify-center rounded-md p-1.5 transition-all duration-150 {{ $typeIcon === $icon ? 'bg-indigo-100 ring-1 ring-indigo-400 dark:bg-indigo-900/40 dark:ring-indigo-600' : 'hover:bg-zinc-100 dark:hover:bg-zinc-700/50' }}"
-                        title="{{ Str::headline($icon) }}"
+                        :title="__(Str::headline($icon))"
                     >
                         <flux:icon :name="$icon" class="size-5" />
                     </button>

@@ -125,7 +125,7 @@
                                 <div class="flex items-center gap-2">
                                     <x-ui.dashboard.status-badge
                                         :status="$reservation->payment_status"
-                                        :label="ucfirst($reservation->payment_status)"
+                                        :label="__(ucfirst($reservation->payment_status))"
                                         :color="match ($reservation->payment_status) {
                                             'paid' => 'green',
                                             'pending' => 'amber',
@@ -145,7 +145,7 @@
                         <td class="px-4 py-4 align-top">
                             <x-ui.dashboard.status-badge
                                 :status="$reservation->status"
-                                :label="ucfirst($reservation->status)"
+                                :label="__(ucfirst($reservation->status))"
                                 :color="match ($reservation->status) {
                                     'confirmed' => 'green',
                                     'cancelled' => 'red',

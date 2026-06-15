@@ -54,7 +54,7 @@
                             'rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-tighter',
                             'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300' => $activeTab === $key,
                             'bg-zinc-100 text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500' => $activeTab !== $key,
-                        ])>{{ $count > 999 ? '999+' : $count }}</span>
+                        ])>{{ $count > 999 ? __('999+') : $count }}</span>
                     @endif
                 </button>
             @endforeach
@@ -133,7 +133,7 @@
                                             <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-tight text-zinc-500 ring-1 ring-inset ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700">{{ $plan->name }}</span>
                                         @endif
                                     @else
-                                        <x-search.status-badge :status="$result->status ?? ($result->is_active ? 'active' : 'inactive') ?? ($result->is_archived ? 'archived' : 'active')" />
+                                        <x-search.status-badge :status="$result->status ?? ($result->is_active ? 'active' : 'inactive') ?? ($result->is_archived ? 'archived' : 'active')" :label="__(($result->status ?? ($result->is_active ? 'active' : 'inactive') ?? ($result->is_archived ? 'archived' : 'active')))" />
                                     @endif
                                 </div>
                                 

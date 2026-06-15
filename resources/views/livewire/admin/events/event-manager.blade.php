@@ -224,7 +224,7 @@
                     <div class="mt-auto pt-5 flex items-center justify-between">
                         <x-ui.dashboard.status-badge
                             :status="$event->status"
-                            :label="ucfirst(str_replace('_', ' ', $event->status))"
+                            :label="__(ucfirst(str_replace('_', ' ', $event->status)))"
                             :color="match($event->status) {
                                 'open' => 'green',
                                 'in_progress' => 'blue',

@@ -67,7 +67,7 @@
                 <div class="absolute top-6 left-6">
                     <x-ui.dashboard.status-badge
                         :status="$eventToView->status"
-                        :label="ucfirst(str_replace('_', ' ', $eventToView->status))"
+                        :label="__(ucfirst(str_replace('_', ' ', $eventToView->status)))"
                         :color="match($eventToView->status) {
                             'open' => 'green',
                             'in_progress' => 'blue',

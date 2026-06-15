@@ -19,7 +19,7 @@
                 <flux:select wire:model.live="serviceId" searchable placeholder="{{ __('Select a service...') }}" required>
                     <flux:select.option value="">{{ __('Select a service...') }}</flux:select.option>
                     @foreach($this->availableServices as $service)
-                        <flux:select.option value="{{ $service->id }}">{{ $service->name }}</flux:select.option>
+                        <flux:select.option value="{{ $service->id }}">{{ __($service->name) }}</flux:select.option>
                     @endforeach
                 </flux:select>
             @else

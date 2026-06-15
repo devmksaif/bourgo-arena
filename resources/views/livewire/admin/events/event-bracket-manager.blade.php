@@ -35,7 +35,7 @@
                                 <div class="flex justify-between items-center text-xs text-zinc-500 font-semibold mb-1">
                                     <span>{{ __('Match #') }}{{ $match->match_number }}</span>
                                     <span class="px-2 py-0.5 rounded {{ $match->status === 'completed' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
-                                        {{ ucfirst($match->status) }}
+                                        {{ __(ucfirst($match->status)) }}
                                     </span>
                                 </div>
 
