@@ -199,79 +199,14 @@
         <form wire:submit.prevent="createReservation">
             <div class="p-6">
                 <flux:heading size="lg">{{ __('Create Reservation') }}</flux:heading>
-                <flux:text variant="subtle">
-                    {{ __('Choose the client, the court, and the available slot. The reservation will be created immediately.') }}
-                </flux:text>
-
-                <div class="mt-6 grid gap-6 grid-cols-1 items-start">
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Client') }}</flux:label>
-                        <flux:select class="w-full text-base h-12" wire:model.live="createMemberId" required searchable :placeholder="__('Search and select a client...')">
-                            @if ($this->members->isEmpty())
-                                <option value="" disabled>{{ __('No clients available') }}</option>
-                            @else
-                                <option value="">{{ __('Select a client') }}</option>
-                                @foreach ($this->members as $member)
-                                    <option value="{{ $member->id }}">{{ $member->name }} — {{ $member->email }}</option>
-                                @endforeach
-                            @endif
-                        </flux:select>
-                        <div class="min-h-[20px]"><flux:error name="createMemberId" /></div>
-                    </div>
-
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Activity / Court') }}</flux:label>
-                        <flux:select class="w-full text-base h-12" wire:model.live="createActivityId" required searchable :placeholder="__('Search and select a court...')">
-                            @if ($this->activities->isEmpty())
-                                <option value="" disabled>{{ __('No activities/courts available') }}</option>
-                            @else
-                                <option value="">{{ __('Select a court') }}</option>
-                                @foreach ($this->activities as $activity)
-                                    <option value="{{ $activity->id }}">{{ $activity->title }} — {{ $activity->service?->name }}</option>
-                                @endforeach
-                            @endif
-                        </flux:select>
-                        <div class="min-h-[20px]"><flux:error name="createActivityId" /></div>
-                    </div>
-
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Reservation Date') }}</flux:label>
-                        <flux:input type="date" class="w-full text-base h-12" wire:model.live="createDate" required />
-                        <div class="min-h-[20px]"><flux:error name="createDate" /></div>
-                    </div>
-
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Available Slot') }}</flux:label>
-                        <flux:select class="w-full text-base h-12"
-                            wire:model.live="createActivitySessionId"
-                            :disabled="$createActivityId === null"
-                            required
-                        >
-                            <option value="">{{ __('Select a session') }}</option>
-                            @foreach ($this->availableSessions as $session)
-                                <option value="{{ $session->id }}">
-                                    {{ Carbon\Carbon::getDays()[$session->day_of_week] ?? '' }} — {{ substr($session->starts_at, 0, 5) }}
-                                    ({{ $session->duration_minutes }} {{ __('min') }} / {{ __('Capacity') }}: {{ $session->activity?->capacity }})
-                                </option>
-                            @endforeach
-                        </flux:select>
-                        <div class="min-h-[20px]"><flux:error name="createActivitySessionId" /></div>
-
-                        @if ($this->selectedCreateSession !== null)
-                            <x-ui.dashboard.panel class="bg-zinc-50 text-base text-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-300">
-                                <div class="font-medium text-zinc-900 dark:text-zinc-100 mb-1">{{ __('Selected session') }}</div>
-                                <div class="mb-1">{{ Carbon\Carbon::getDays()[$this->selectedCreateSession->day_of_week] ?? '' }} — {{ substr($this->selectedCreateSession->starts_at, 0, 5) }}</div>
-                                <div class="text-sm text-zinc-600">{{ __('Duration') }}: {{ $this->selectedCreateSession->duration_minutes }} {{ __('min') }} · {{ __('Capacity') }}: {{ $this->selectedCreateSession->activity?->capacity }}</div>
-                            </x-ui.dashboard.panel>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="mt-5 rounded-2xl border border-dashed border-zinc-200 bg-white p-4 text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/40">
-                    {{ __('The reservation will be created directly with a paid payment status.') }}
-                </div>
+                <flux:text variant="subtle">{{ __('Choose the client, the court, and the available slot. The reservation will be created immediately.') }}</flux:text>
+                @include('livewire.admin.reservations.partials.reservation-form-content', [
+                    'prefix' => 'create',
+                    'selectedSession' => $this->selectedCreateSession,
+                    'availableSessions' => $this->availableSessions,
+                    'infoBoxText' => __('The reservation will be created directly with a paid payment status.'),
+                ])
             </div>
-
             <div class="flex justify-end gap-2 px-6 pb-6">
                 <flux:button type="button" variant="ghost" wire:click="closeCreateModal">{{ __('Cancel') }}</flux:button>
                 <flux:button type="submit" variant="primary">{{ __('Create Reservation') }}</flux:button>
@@ -283,71 +218,14 @@
         <form wire:submit.prevent="updateReservation">
             <div class="p-6">
                 <flux:heading size="lg">{{ __('Edit Reservation') }}</flux:heading>
-                <flux:text variant="subtle">
-                    {{ __('Update the client, court, or time slot for this reservation.') }}
-                </flux:text>
-
-                <div class="mt-6 grid gap-6 grid-cols-1 items-start">
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Client') }}</flux:label>
-                        <flux:select class="w-full text-base h-12" wire:model.live="editMemberId" required searchable :placeholder="__('Search and select a client...')">
-                            <option value="">{{ __('Select a client') }}</option>
-                            @foreach ($this->members as $member)
-                                <option value="{{ $member->id }}">{{ $member->name }} — {{ $member->email }}</option>
-                            @endforeach
-                        </flux:select>
-                        <div class="min-h-[20px]"><flux:error name="editMemberId" /></div>
-                    </div>
-
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Activity / Court') }}</flux:label>
-                        <flux:select class="w-full text-base h-12" wire:model.live="editActivityId" required searchable :placeholder="__('Search and select a court...')">
-                            <option value="">{{ __('Select a court') }}</option>
-                            @foreach ($this->activities as $activity)
-                                <option value="{{ $activity->id }}">{{ $activity->title }} — {{ $activity->service?->name }}</option>
-                            @endforeach
-                        </flux:select>
-                        <div class="min-h-[20px]"><flux:error name="editActivityId" /></div>
-                    </div>
-
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Reservation Date') }}</flux:label>
-                        <flux:input type="date" class="w-full text-base h-12" wire:model.live="editDate" required />
-                        <div class="min-h-[20px]"><flux:error name="editDate" /></div>
-                    </div>
-
-                    <div class="space-y-3 w-full">
-                        <flux:label>{{ __('Available Slot') }}</flux:label>
-                        <flux:select class="w-full text-base h-12"
-                            wire:model.live="editActivitySessionId"
-                            :disabled="$editActivityId === null"
-                            required
-                        >
-                            <option value="">{{ __('Select a session') }}</option>
-                            @foreach ($this->editAvailableSessions as $session)
-                                <option value="{{ $session->id }}">
-                                    {{ Carbon\Carbon::getDays()[$session->day_of_week] ?? '' }} — {{ substr($session->starts_at, 0, 5) }}
-                                    ({{ $session->duration_minutes }} {{ __('min') }} / {{ __('Capacity') }}: {{ $session->activity?->capacity }})
-                                </option>
-                            @endforeach
-                        </flux:select>
-                        <div class="min-h-[20px]"><flux:error name="editActivitySessionId" /></div>
-
-                        @if ($this->selectedEditSession !== null)
-                            <x-ui.dashboard.panel class="bg-zinc-50 text-base text-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-300">
-                                <div class="font-medium text-zinc-900 dark:text-zinc-100 mb-1">{{ __('Selected session') }}</div>
-                                <div class="mb-1">{{ Carbon\Carbon::getDays()[$this->selectedEditSession->day_of_week] ?? '' }} — {{ substr($this->selectedEditSession->starts_at, 0, 5) }}</div>
-                                <div class="text-sm text-zinc-600">{{ __('Duration') }}: {{ $this->selectedEditSession->duration_minutes }} {{ __('min') }} · {{ __('Capacity') }}: {{ $this->selectedEditSession->activity?->capacity }}</div>
-                            </x-ui.dashboard.panel>
-                        @endif
-                    </div>
-                </div>
-
-                <div class="mt-5 rounded-2xl border border-dashed border-zinc-200 bg-white p-4 text-sm text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900/40">
-                    {{ __('Updating the slot will keep the reservation and payment history intact.') }}
-                </div>
+                <flux:text variant="subtle">{{ __('Update the client, court, or time slot for this reservation.') }}</flux:text>
+                @include('livewire.admin.reservations.partials.reservation-form-content', [
+                    'prefix' => 'edit',
+                    'selectedSession' => $this->selectedEditSession,
+                    'availableSessions' => $this->editAvailableSessions,
+                    'infoBoxText' => __('Updating the slot will keep the reservation and payment history intact.'),
+                ])
             </div>
-
             <div class="flex justify-end gap-2 px-6 pb-6">
                 <flux:button type="button" variant="ghost" wire:click="closeEditModal">{{ __('Cancel') }}</flux:button>
                 <flux:button type="submit" variant="primary">{{ __('Save Changes') }}</flux:button>
