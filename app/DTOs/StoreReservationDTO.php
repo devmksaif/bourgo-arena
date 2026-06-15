@@ -9,6 +9,7 @@ class StoreReservationDTO
         public readonly int $activitySessionId,
         public readonly string $date,
         public readonly string $paymentMethod = 'konnect',
+        public readonly ?int $memberId = null,
     ) {}
 
     public static function fromRequest(array $data): self
@@ -18,6 +19,7 @@ class StoreReservationDTO
             activitySessionId: (int) $data['activity_session_id'],
             date: $data['date'],
             paymentMethod: $data['payment_method'] ?? 'konnect',
+            memberId: isset($data['member_id']) ? (int) $data['member_id'] : null,
         );
     }
 
@@ -28,6 +30,7 @@ class StoreReservationDTO
             'activity_session_id' => $this->activitySessionId,
             'date' => $this->date,
             'payment_method' => $this->paymentMethod,
+            'member_id' => $this->memberId,
         ];
     }
 }

@@ -284,7 +284,8 @@ class AuthController extends Controller
         $dto = CompleteRegistrationDTO::fromRequest($request);
         $member = $request->user();
 
-        $result = $this->authService->completeRegistration($member, $dto);
+        $children = $request->input('children', []);
+        $result = $this->authService->completeRegistration($member, $dto, $children);
 
         return $this->success([
             'token' => $result['token'],

@@ -157,9 +157,10 @@ class AuthService
     /**
      * Complete member onboarding and issue a full-access token.
      *
+     * @param  array<int, array{first_name: string, last_name: string, birth_date: string, gender: string}>  $children
      * @return array{token: string, member: Member}
      */
-    public function completeRegistration(Member $member, CompleteRegistrationDTO $dto): array
+    public function completeRegistration(Member $member, CompleteRegistrationDTO $dto, array $children = []): array
     {
         $member->update([
             'name' => $dto->name,
@@ -172,6 +173,22 @@ class AuthService
             'state' => 'active',
             'onboarding_completed_at' => now(),
         ]);
+
+        $member->refresh();
+
+        if ($dto->is_parent_account && ! empty($children)) {
+            foreach ($children as $childData) {
+                $member->children()->create([
+                    'name' => trim(($childData['first_name'] ?? '').' '.($childData['last_name'] ?? '')),
+                    'date_of_birth' => $childData['birth_date'],
+                    'gender' => $childData['gender'],
+                    'email' => $member->email,
+                    'phone' => $member->phone,
+                    'status' => 'active',
+                    'password' => null,
+                ]);
+            }
+        }
 
         $member->refresh();
 

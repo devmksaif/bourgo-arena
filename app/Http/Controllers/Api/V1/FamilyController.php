@@ -43,9 +43,10 @@ class FamilyController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $children = collect($request->user()->children);
+        $parent = $request->user();
+        $members = collect([$parent])->merge($parent->children);
 
-        return MemberResource::collection($children)->additional([
+        return MemberResource::collection($members)->additional([
             'success' => true,
             'message' => null,
         ]);

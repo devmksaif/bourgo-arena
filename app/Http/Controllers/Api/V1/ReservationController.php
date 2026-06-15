@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreReservationRequest;
 use App\Http\Resources\Api\ApiReservationResource;
 use App\Models\ApiReservation;
+use App\Models\Member;
 use App\Services\LoyaltyCalculatorService;
 use App\Services\LoyaltyPaymentService;
 use App\Services\PaymentService;
@@ -63,9 +64,18 @@ class ReservationController extends Controller
     {
         $dto = StoreReservationDTO::fromRequest($request->validated());
 
-        $this->reservationService->assertNoActiveReservationForSession($request->user(), $dto->activitySessionId, $dto->date);
+        $member = $request->user();
+        if ($dto->memberId !== null && $dto->memberId !== $member->id) {
+            $child = Member::findOrFail($dto->memberId);
+            if ($child->parent_id !== $member->id) {
+                return $this->error(__('This member does not belong to you.'), 403);
+            }
+            $member = $child;
+        }
 
-        $reservation = $this->reservationService->makeActivityReservation($request->user(), $dto);
+        $this->reservationService->assertNoActiveReservationForSession($member, $dto->activitySessionId, $dto->date);
+
+        $reservation = $this->reservationService->makeActivityReservation($member, $dto);
 
         if ($dto->paymentMethod === 'loyalty') {
             return $this->handleLoyaltyPayment($request, $reservation);

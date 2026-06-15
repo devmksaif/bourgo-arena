@@ -50,6 +50,7 @@ class MemberResource extends JsonResource
             'status' => $this->status,
             'state' => $this->state,
             'is_parent_account' => (bool) $this->is_family_account,
+            'relation' => $this->parent_id === null ? 'self' : 'child',
             'preferences' => $this->preferences ?? [
                 'app' => [
                     'theme' => 'system',

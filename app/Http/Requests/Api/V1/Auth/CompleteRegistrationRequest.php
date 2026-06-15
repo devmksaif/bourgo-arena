@@ -23,6 +23,11 @@ class CompleteRegistrationRequest extends BaseFormRequest
             'date_of_birth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string', 'in:male,female'],
             'is_parent_account' => ['required', 'boolean'],
+            'children' => ['sometimes', 'array'],
+            'children.*.first_name' => ['required_with:children', 'string', 'max:255'],
+            'children.*.last_name' => ['required_with:children', 'string', 'max:255'],
+            'children.*.birth_date' => ['required_with:children', 'date', 'before:today'],
+            'children.*.gender' => ['required_with:children', 'string', 'in:male,female'],
         ];
     }
 }

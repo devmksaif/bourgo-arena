@@ -29,6 +29,7 @@ class StoreReservationRequest extends FormRequest
             ],
             'date' => ['required', 'date', 'after_or_equal:today'],
             'payment_method' => ['sometimes', 'string', 'in:konnect,loyalty'],
+            'member_id' => ['sometimes', 'integer', 'exists:members,id'],
         ];
     }
 }
