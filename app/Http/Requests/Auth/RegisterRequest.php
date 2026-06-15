@@ -18,8 +18,8 @@ class RegisterRequest extends BaseFormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('members', 'email')->whereNull('parent_id')],
-            'phone' => ['required', 'string', new TunisianPhone, Rule::unique('members', 'phone')->whereNull('parent_id')],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('members', 'email')->whereNull('deleted_at')->whereNull('parent_id')],
+            'phone' => ['required', 'string', new TunisianPhone, Rule::unique('members', 'phone')->whereNull('deleted_at')->whereNull('parent_id')],
             'password' => ['required', 'confirmed', Password::defaults()],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string', 'in:male,female'],

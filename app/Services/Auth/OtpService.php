@@ -37,9 +37,9 @@ class OtpService
         }
 
         // Check if identifier belongs to a Member
-        $member = Member::where('email', $identifier)
-            ->orWhere('phone', $identifier)
-            ->first();
+        $member = Member::where(function ($q) use ($identifier) {
+            $q->where('email', $identifier)->orWhere('phone', $identifier);
+        })->first();
 
         if ($member) {
             // Check cooldown only in production
@@ -82,9 +82,9 @@ class OtpService
 
     public function verify(string $identifier, string $code): bool
     {
-        $member = Member::where('email', $identifier)
-            ->orWhere('phone', $identifier)
-            ->first();
+        $member = Member::where(function ($q) use ($identifier) {
+            $q->where('email', $identifier)->orWhere('phone', $identifier);
+        })->first();
 
         if ($member) {
             if (! $member->otp_code || $member->otp_expires_at->isPast()) {
@@ -204,8 +204,12 @@ class OtpService
             }
 
             if (! $notifiable) {
-                $notifiable = User::where('email', $identifier)->orWhere('phone', $identifier)->first()
-                    ?? Member::where('email', $identifier)->orWhere('phone', $identifier)->first();
+                $notifiable = User::where(function ($q) use ($identifier) {
+                    $q->where('email', $identifier)->orWhere('phone', $identifier);
+                })->first()
+                    ?? Member::where(function ($q) use ($identifier) {
+                        $q->where('email', $identifier)->orWhere('phone', $identifier);
+                    })->first();
             }
 
             if ($notifiable) {

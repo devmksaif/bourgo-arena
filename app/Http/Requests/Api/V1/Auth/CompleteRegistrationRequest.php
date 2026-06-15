@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\V1\Auth;
 
 use App\Http\Requests\BaseFormRequest;
 use App\Rules\TunisianPhone;
+use Illuminate\Validation\Rule;
 
 class CompleteRegistrationRequest extends BaseFormRequest
 {
@@ -18,8 +19,8 @@ class CompleteRegistrationRequest extends BaseFormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:members,email,'.$memberId],
-            'phone' => ['required', 'string', new TunisianPhone, 'unique:members,phone,'.$memberId],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('members', 'email')->ignore($memberId)->whereNull('deleted_at')],
+            'phone' => ['required', 'string', new TunisianPhone, Rule::unique('members', 'phone')->ignore($memberId)->whereNull('deleted_at')],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string', 'in:male,female'],
             'is_parent_account' => ['required', 'boolean'],

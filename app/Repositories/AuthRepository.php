@@ -24,7 +24,11 @@ class AuthRepository
 
     public function findMemberOrUserByIdentifier(string $identifier)
     {
-        return Member::where('email', $identifier)->orWhere('phone', $identifier)->first()
-            ?? User::where('email', $identifier)->orWhere('phone', $identifier)->first();
+        return Member::where(function ($q) use ($identifier) {
+            $q->where('email', $identifier)->orWhere('phone', $identifier);
+        })->first()
+            ?? User::where(function ($q) use ($identifier) {
+                $q->where('email', $identifier)->orWhere('phone', $identifier);
+            })->first();
     }
 }
