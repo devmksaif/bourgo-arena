@@ -7,7 +7,14 @@
 <div class="mt-6 grid gap-6 grid-cols-1 items-start">
     <div class="space-y-3 w-full">
         <flux:label>{{ __('Client') }}</flux:label>
-        <flux:select class="w-full text-base h-12" wire:model.live="{{ $prefix }}MemberId" required searchable :placeholder="__('Search and select a client...')">
+        <flux:input
+            wire:model.live.debounce.300ms="memberSearch"
+            type="search"
+            :placeholder="__('Search by name, email, or phone...')"
+            icon="magnifying-glass"
+        />
+        <select class="w-full text-base h-48 rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
+            wire:model="{{ $prefix }}MemberId" required size="6">
             @if ($prefix === 'create' && $this->members->isEmpty())
                 <option value="" disabled>{{ __('No clients available') }}</option>
             @else
@@ -16,7 +23,7 @@
                     <option value="{{ $member->id }}">{{ $member->name }} — {{ $member->email }}</option>
                 @endforeach
             @endif
-        </flux:select>
+        </select>
         <div class="min-h-[20px]"><flux:error name="{{ $prefix }}MemberId" /></div>
     </div>
 

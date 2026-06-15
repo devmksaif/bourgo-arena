@@ -373,10 +373,18 @@ class ReservationManager extends Component
     #[Computed]
     public function members(): Collection
     {
-        return Member::query()
-            ->orderBy('name')
-            ->whereNull('deleted_at')
-            ->get();
+        $query = Member::query()->orderBy('name');
+
+        if ($this->memberSearch !== '' && $this->memberSearch !== null) {
+            $search = '%'.$this->memberSearch.'%';
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('name', 'like', $search)
+                    ->orWhere('email', 'like', $search)
+                    ->orWhere('phone', 'like', $search);
+            });
+        }
+
+        return $query->get();
     }
 
     #[Computed]
@@ -551,6 +559,7 @@ class ReservationManager extends Component
             'editActivityId',
             'editActivitySessionId',
             'editDate',
+            'memberSearch',
         ]);
     }
 
