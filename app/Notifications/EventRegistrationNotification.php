@@ -115,7 +115,7 @@ class EventRegistrationNotification extends Notification implements ShouldQueue
         }
 
         MemberNotification::query()->create([
-            'member_id' => $this->member->id,
+            'member_id' => $recipient->id,
             'type' => 'event_registration',
             'title' => $title,
             'message' => $message,
@@ -130,21 +130,22 @@ class EventRegistrationNotification extends Notification implements ShouldQueue
             'delivered_at' => now(),
         ]);
 
-        $tokens = $this->member->deviceTokens()
-            ->where('is_active', true)
-            ->pluck('token')
-            ->toArray();
+        $prefs = $recipient->preferences['notifications'] ?? [];
 
-        if (count($tokens) > 0) {
-            $prefs = $this->member->preferences['notifications'] ?? [];
-            if (($prefs['push_enabled'] ?? true) && (! isset($prefs['events']) || $prefs['events'])) {
+        if (($prefs['push_enabled'] ?? false) && ($prefs['events'] ?? false)) {
+            $tokens = $recipient->deviceTokens()
+                ->where('is_active', true)
+                ->pluck('token')
+                ->toArray();
+
+            if (count($tokens) > 0) {
                 app(PushNotificationService::class)->send(
                     tokens: $tokens,
                     title: $title,
                     body: $message,
                     data: [
                         'type' => 'event_registration',
-                        'member_id' => (string) $this->member->id,
+                        'member_id' => (string) $recipient->id,
                     ]
                 );
             }

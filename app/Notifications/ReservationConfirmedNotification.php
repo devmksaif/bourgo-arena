@@ -136,7 +136,7 @@ class ReservationConfirmedNotification extends Notification implements ShouldQue
             ]);
 
         MemberNotification::query()->create([
-            'member_id' => $this->member->id,
+            'member_id' => $recipient->id,
             'type' => 'reservation',
             'title' => $title,
             'message' => $message,
@@ -151,21 +151,22 @@ class ReservationConfirmedNotification extends Notification implements ShouldQue
             'delivered_at' => now(),
         ]);
 
-        $tokens = $this->member->deviceTokens()
-            ->where('is_active', true)
-            ->pluck('token')
-            ->toArray();
+        $prefs = $recipient->preferences['notifications'] ?? [];
 
-        if (count($tokens) > 0) {
-            $prefs = $this->member->preferences['notifications'] ?? [];
-            if (($prefs['push_enabled'] ?? true) && (! isset($prefs['reservations']) || $prefs['reservations'])) {
+        if (($prefs['push_enabled'] ?? false) && ($prefs['reservations'] ?? false)) {
+            $tokens = $recipient->deviceTokens()
+                ->where('is_active', true)
+                ->pluck('token')
+                ->toArray();
+
+            if (count($tokens) > 0) {
                 app(PushNotificationService::class)->send(
                     tokens: $tokens,
                     title: $title,
                     body: $message,
                     data: [
                         'type' => 'reservation_confirmed',
-                        'member_id' => (string) $this->member->id,
+                        'member_id' => (string) $recipient->id,
                     ]
                 );
             }

@@ -51,13 +51,11 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
         return (new MailMessage)
             ->subject($recipient === $this->member
                 ? __('Your subscription is active!')
-                : __(':name\'s subscription is active!', ['name' => $name]))
-            ->greeting($recipient === $this->member
-                ? __('Hi :name!', ['name' => $recipient->name])
-                : __('Hi :name!', ['name' => $recipient->name]))
+                : __(":name's subscription is active!", ['name' => $name]))
+            ->greeting(__('Hi :name!', ['name' => $recipient->name]))
             ->line($recipient === $this->member
                 ? __('Your subscription to :plan is now active.', ['plan' => $this->plan->name])
-                : __(':child\'s subscription to :plan is now active.', ['child' => $name, 'plan' => $this->plan->name]))
+                : __(":child's subscription to :plan is now active.", ['child' => $name, 'plan' => $this->plan->name]))
             ->line(__('You can now enjoy all the benefits included in your plan.'))
             ->action(__('View Subscription'), route('admin.subscriptions.dashboard'));
     }
@@ -109,7 +107,7 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
             : __(":child's subscription to :plan is now active.", ['child' => $name, 'plan' => $this->plan->name]);
 
         MemberNotification::query()->create([
-            'member_id' => $this->member->id,
+            'member_id' => $recipient->id,
             'type' => 'subscription',
             'title' => $title,
             'message' => $message,
@@ -123,21 +121,22 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
             'delivered_at' => now(),
         ]);
 
-        $tokens = $this->member->deviceTokens()
-            ->where('is_active', true)
-            ->pluck('token')
-            ->toArray();
+        $prefs = $recipient->preferences['notifications'] ?? [];
 
-        if (count($tokens) > 0) {
-            $prefs = $this->member->preferences['notifications'] ?? [];
-            if (($prefs['push_enabled'] ?? true) && (! isset($prefs['subscriptions']) || $prefs['subscriptions'])) {
+        if (($prefs['push_enabled'] ?? false) && ($prefs['subscriptions'] ?? false)) {
+            $tokens = $recipient->deviceTokens()
+                ->where('is_active', true)
+                ->pluck('token')
+                ->toArray();
+
+            if (count($tokens) > 0) {
                 app(PushNotificationService::class)->send(
                     tokens: $tokens,
                     title: $title,
                     body: $message,
                     data: [
                         'type' => 'subscription_activated',
-                        'member_id' => (string) $this->member->id,
+                        'member_id' => (string) $recipient->id,
                     ]
                 );
             }
