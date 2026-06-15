@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\EventParticipantResource;
 use App\Models\Event;
 use App\Models\EventParticipant;
+use App\Notifications\EventRegistrationNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -48,6 +49,12 @@ class EventParticipantController extends Controller
                 'user_id' => $request->user()->id,
                 'status' => $status,
             ]);
+
+            $member = $request->user();
+            $notification = new EventRegistrationNotification($member, $event, $status);
+            $recipient = $member->isChild() ? $member->parent : $member;
+            $recipient->notify($notification);
+            $notification->syncToDashboardAndPush();
 
             return response()->json([
                 'message' => 'Successfully registered',

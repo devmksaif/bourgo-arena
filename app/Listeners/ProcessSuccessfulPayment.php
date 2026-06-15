@@ -5,7 +5,10 @@ namespace App\Listeners;
 use App\Events\PaymentPaid;
 use App\Models\ApiReservation;
 use App\Models\Subscription;
+use App\Notifications\ReservationConfirmedNotification;
+use App\Notifications\SubscriptionActivatedNotification;
 use App\Services\SubscriptionService;
+use Carbon\Carbon;
 
 class ProcessSuccessfulPayment
 {
@@ -28,6 +31,14 @@ class ProcessSuccessfulPayment
             $subscription = Subscription::find($payment->subscription_id);
             if ($subscription) {
                 $this->subscriptionService->activate($subscription);
+
+                $member = $subscription->member;
+                if ($member && $subscription->plan) {
+                    $notification = new SubscriptionActivatedNotification($member, $subscription->plan);
+                    $recipient = $member->isChild() ? $member->parent : $member;
+                    $recipient->notify($notification);
+                    $notification->syncToDashboardAndPush();
+                }
             }
         }
 
@@ -38,6 +49,18 @@ class ProcessSuccessfulPayment
                     'payment_status' => 'paid',
                     'status' => 'confirmed',
                 ]);
+
+                $member = $reservation->member;
+                if ($member && $reservation->session) {
+                    $notification = new ReservationConfirmedNotification(
+                        $member,
+                        $reservation->session,
+                        Carbon::parse($reservation->date),
+                    );
+                    $recipient = $member->isChild() ? $member->parent : $member;
+                    $recipient->notify($notification);
+                    $notification->syncToDashboardAndPush();
+                }
             }
         }
     }

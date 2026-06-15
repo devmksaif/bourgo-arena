@@ -374,4 +374,9 @@ class Member extends Authenticatable
     {
         return $this->fallback_email;
     }
+
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->fallback_phone;
+    }
 }
