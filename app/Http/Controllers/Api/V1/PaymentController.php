@@ -81,6 +81,10 @@ class PaymentController extends Controller
 
         $status = $result['status'] ?? null;
 
+        if ($payment->status === 'paid') {
+            return response()->json(['success' => true, 'status' => 'paid', 'data' => $payment->metadata ?? $result]);
+        }
+
         if ($status && in_array(strtolower((string) $status), ['paid', 'completed'], true)) {
             $payment->update([
                 'status' => 'paid',

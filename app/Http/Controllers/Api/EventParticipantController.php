@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\EventParticipantResource;
 use App\Models\Event;
 use App\Models\EventParticipant;
+use App\Models\Member;
 use App\Notifications\EventRegistrationNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,8 +15,20 @@ class EventParticipantController extends Controller
 {
     public function myEvents(Request $request)
     {
+        $member = $request->user();
+        $childId = $request->input('child_id');
+
+        $userId = $member->id;
+        if ($childId !== null) {
+            $child = Member::findOrFail($childId);
+            if ($child->parent_id !== $member->id) {
+                return response()->json(['message' => 'This child does not belong to you.'], 403);
+            }
+            $userId = $child->id;
+        }
+
         $participants = EventParticipant::with(['event', 'user'])
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $userId)
             ->where('status', '!=', 'withdrawn')
             ->latest()
             ->get();
@@ -29,11 +42,22 @@ class EventParticipantController extends Controller
             return response()->json(['message' => 'Event is not open for registration'], 422);
         }
 
-        return DB::transaction(function () use ($request, $event) {
+        $member = Member::where('email', $request->user()->email)->whereNull('deleted_at')->firstOrFail();
+        $childId = $request->input('child_id');
+
+        if ($childId !== null) {
+            $child = Member::findOrFail($childId);
+            if ($child->parent_id !== $member->id) {
+                return response()->json(['message' => 'This child does not belong to you.'], 403);
+            }
+            $member = $child;
+        }
+
+        return DB::transaction(function () use ($event, $member) {
             $event = Event::lockForUpdate()->findOrFail($event->id);
 
             $existing = EventParticipant::where('event_id', $event->id)
-                ->where('user_id', $request->user()->id)
+                ->where('user_id', $member->id)
                 ->lockForUpdate()
                 ->first();
 
@@ -46,11 +70,10 @@ class EventParticipantController extends Controller
 
             $participant = EventParticipant::create([
                 'event_id' => $event->id,
-                'user_id' => $request->user()->id,
+                'user_id' => $member->id,
                 'status' => $status,
             ]);
 
-            $member = $request->user();
             $notification = new EventRegistrationNotification($member, $event, $status);
             $recipient = $member->isChild() ? $member->parent : $member;
             $recipient->notify($notification);
@@ -66,8 +89,19 @@ class EventParticipantController extends Controller
 
     public function withdraw(Request $request, Event $event)
     {
+        $member = $request->user();
+        $childId = $request->input('child_id');
+
+        if ($childId !== null) {
+            $child = Member::findOrFail($childId);
+            if ($child->parent_id !== $member->id) {
+                return response()->json(['message' => 'This child does not belong to you.'], 403);
+            }
+            $member = $child;
+        }
+
         $participant = EventParticipant::where('event_id', $event->id)
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $member->id)
             ->firstOrFail();
 
         if ($participant->status === 'withdrawn') {
@@ -135,8 +169,19 @@ class EventParticipantController extends Controller
             return response()->json(['message' => 'Check-in is only available on the day of the event'], 422);
         }
 
+        $member = $request->user();
+        $childId = $request->input('child_id');
+
+        if ($childId !== null) {
+            $child = Member::findOrFail($childId);
+            if ($child->parent_id !== $member->id) {
+                return response()->json(['message' => 'This child does not belong to you.'], 403);
+            }
+            $member = $child;
+        }
+
         $participant = EventParticipant::where('event_id', $event->id)
-            ->where('user_id', $request->user()->id)
+            ->where('user_id', $member->id)
             ->firstOrFail();
 
         $participant->update(['has_checked_in' => true]);

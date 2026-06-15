@@ -82,6 +82,10 @@ class PaymentService
 
         $status = $result['status'] ?? null;
 
+        if ($payment->status === 'paid') {
+            return ['success' => true, 'status' => 'paid', 'data' => $result];
+        }
+
         if ($status && in_array(strtolower($status), ['paid', 'completed'], true)) {
             $this->paymentRepository->updatePayment($payment, [
                 'status' => 'paid',

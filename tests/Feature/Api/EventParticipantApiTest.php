@@ -2,6 +2,7 @@
 
 use App\Models\Event;
 use App\Models\EventParticipant;
+use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -10,6 +11,9 @@ uses(RefreshDatabase::class);
 
 it('allows an authenticated user to register for an event', function () {
     $user = User::factory()->create();
+    Member::factory()->active()->create([
+        'email' => $user->email,
+    ]);
     $event = Event::factory()->open()->create([
         'max_participants' => 16,
     ]);
@@ -31,6 +35,9 @@ it('allows an authenticated user to register for an event', function () {
 
 it('waitlists user if event is full', function () {
     $user = User::factory()->create();
+    Member::factory()->active()->create([
+        'email' => $user->email,
+    ]);
     $event = Event::factory()->open()->create([
         'max_participants' => 2,
     ]);
@@ -50,6 +57,9 @@ it('waitlists user if event is full', function () {
 
 it('blocks duplicate registration within the same transaction', function () {
     $user = User::factory()->create();
+    Member::factory()->active()->create([
+        'email' => $user->email,
+    ]);
     $event = Event::factory()->open()->create([
         'max_participants' => 16,
     ]);
@@ -65,6 +75,9 @@ it('blocks duplicate registration within the same transaction', function () {
 
 it('waitlists exactly at max_participants boundary', function () {
     $user = User::factory()->create();
+    Member::factory()->active()->create([
+        'email' => $user->email,
+    ]);
     $event = Event::factory()->open()->create([
         'max_participants' => 2,
     ]);
