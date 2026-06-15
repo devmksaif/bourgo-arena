@@ -144,7 +144,7 @@
                 wireKey="plan-distribution-chart"
                 :data="$planDistribution"
                 chartType="bar"
-                chartOptions='{ orientation: "horizontal" }'
+                chartOptions="{ orientation: 'horizontal' }"
                 emptyIcon="clipboard-document-list"
                 :emptyText="__('No plan data yet')"
                 height="h-64"

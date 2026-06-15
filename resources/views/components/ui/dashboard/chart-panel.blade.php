@@ -24,7 +24,7 @@
         default => 'createBarChart',
     };
 
-    $jsOptions = $chartOptions ? ", {$chartOptions}" : '';
+    $jsOptions = $chartOptions ? ', ' . e($chartOptions) : '';
 
     $jsCheck = $requirePositive
         ? 'data.values && data.values.some(v => v > 0)'
