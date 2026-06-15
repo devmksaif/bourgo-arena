@@ -32,25 +32,8 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:3,1')
         ->name('api.v1.device.register');
 
-    // All other routes require a valid API token (device token or Sanctum token)
-    Route::middleware(['api.access', 'throttle:api.general'])->group(function () {
-        // --- Device Management ---
-        Route::post('device/refresh', [
-            DeviceRegistrationController::class,
-            'refresh',
-        ])->name('api.v1.device.refresh');
-
-        Route::post('device/link', [
-            DeviceRegistrationController::class,
-            'link',
-        ])->name('api.v1.device.link');
-
-        Route::post('device/logout', [
-            DeviceRegistrationController::class,
-            'logout',
-        ])->name('api.v1.device.logout');
-
-        // --- Public / Guest Accessible Endpoints ---
+    // --- Public / Guest Accessible Endpoints (no API token required) ---
+    Route::middleware('throttle:api.general')->group(function () {
         Route::get('search', [SearchController::class, 'index'])->name(
             'api.v1.search.index',
         );
@@ -107,6 +90,25 @@ Route::prefix('v1')->group(function () {
         Route::get('tiers', [TierController::class, 'index'])->name(
             'api.v1.tiers.index',
         );
+    });
+
+    // All other routes require a valid API token (device token or Sanctum token)
+    Route::middleware(['api.access', 'throttle:api.general'])->group(function () {
+        // --- Device Management ---
+        Route::post('device/refresh', [
+            DeviceRegistrationController::class,
+            'refresh',
+        ])->name('api.v1.device.refresh');
+
+        Route::post('device/link', [
+            DeviceRegistrationController::class,
+            'link',
+        ])->name('api.v1.device.link');
+
+        Route::post('device/logout', [
+            DeviceRegistrationController::class,
+            'logout',
+        ])->name('api.v1.device.logout');
 
         // --- Authentication Endpoints ---
         Route::prefix('auth')->group(function () {

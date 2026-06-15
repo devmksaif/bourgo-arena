@@ -26,7 +26,7 @@ it('allows requests without a token in the testing environment when using web pl
 it('rejects requests without a bearer token', function () {
     config(['app.env' => 'local']);
 
-    $response = $this->getJson(route('api.v1.services.index'));
+    $response = $this->postJson(route('api.v1.auth.login'));
 
     $response->assertStatus(401)
         ->assertJsonPath('message', 'Unauthenticated');
@@ -35,8 +35,9 @@ it('rejects requests without a bearer token', function () {
 it('rejects requests with an invalid bearer token', function () {
     config(['app.env' => 'local']);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         ['Authorization' => 'Bearer invalid-token-that-does-not-exist'],
     );
 
@@ -59,15 +60,17 @@ it('allows requests with a valid device token and matching X-Device-ID', functio
         'expires_at' => now()->addDays(30),
     ]);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         [
             'Authorization' => 'Bearer '.$token,
             'X-Device-ID' => $deviceId,
         ],
     );
 
-    $response->assertStatus(200);
+    // Middleware passes; 422 comes from LoginRequest validation (missing email/password)
+    $response->assertStatus(422);
 });
 
 it('rejects requests with a valid device token but missing X-Device-ID', function () {
@@ -85,8 +88,9 @@ it('rejects requests with a valid device token but missing X-Device-ID', functio
         'expires_at' => now()->addDays(30),
     ]);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         ['Authorization' => 'Bearer '.$token],
     );
 
@@ -110,8 +114,9 @@ it('rejects requests with a valid device token but mismatched X-Device-ID', func
         'expires_at' => now()->addDays(30),
     ]);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         [
             'Authorization' => 'Bearer '.$token,
             'X-Device-ID' => $otherDeviceId,
@@ -137,8 +142,9 @@ it('rejects requests with an expired device token', function () {
         'expires_at' => now()->subDay(),
     ]);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         [
             'Authorization' => 'Bearer '.$token,
             'X-Device-ID' => $deviceId,
@@ -165,8 +171,9 @@ it('rejects requests with a revoked device token', function () {
         'revoked_at' => now(),
     ]);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         [
             'Authorization' => 'Bearer '.$token,
             'X-Device-ID' => $deviceId,
@@ -179,15 +186,17 @@ it('rejects requests with a revoked device token', function () {
 it('allows requests with a valid Sanctum personal access token', function () {
     config(['app.env' => 'local']);
 
-    $member = Member::factory()->create();
+    $member = Member::factory()->active()->create();
     $sanctumToken = $member->createToken('test-token', ['*']);
 
-    $response = $this->getJson(
-        route('api.v1.services.index'),
+    $response = $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         ['Authorization' => 'Bearer '.$sanctumToken->plainTextToken],
     );
 
-    $response->assertStatus(200);
+    // Middleware passes; 422 comes from LoginRequest validation (missing email/password)
+    $response->assertStatus(422);
 });
 
 it('updates last_used_at and ip_address when a device token is used', function () {
@@ -205,8 +214,9 @@ it('updates last_used_at and ip_address when a device token is used', function (
         'expires_at' => now()->addDays(30),
     ]);
 
-    $this->getJson(
-        route('api.v1.services.index'),
+    $this->postJson(
+        route('api.v1.auth.login'),
+        [],
         [
             'Authorization' => 'Bearer '.$token,
             'X-Device-ID' => $deviceId,
