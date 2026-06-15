@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Channels\SmsChannel;
+use App\Mail\EventRegistrationMail;
 use App\Models\Event;
 use App\Models\Member;
 use App\Models\MemberNotification;
@@ -10,10 +11,8 @@ use App\Services\Members\PushNotificationService;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
 
 class EventRegistrationNotification extends Notification implements ShouldQueue
 {
@@ -43,27 +42,19 @@ class EventRegistrationNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): mixed
     {
-        if (blank(config('mail.default')) || blank($notifiable->routeNotificationForMail())) {
-            return null;
-        }
-
         $recipient = $this->resolveRecipient();
-        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
+        $isForChild = $recipient->id !== $this->member->id;
+        $childName = $isForChild ? $this->member->name : '';
+        $eventDate = $this->event->start_date?->format('M d, Y H:i');
 
-        return (new MailMessage)
-            ->subject($recipient === $this->member
-                ? __('Event Registration')
-                : __(":name's Event Registration", ['name' => $name]))
-            ->greeting(__('Hi :name!', ['name' => $recipient->name]))
-            ->line($recipient === $this->member
-                ? __('You\'re registered for :event.', ['event' => $this->event->name])
-                : __(':child is registered for :event.', ['child' => $name, 'event' => $this->event->name]))
-            ->line($this->status === 'waitlisted'
-                ? __('The event is currently full. You\'ve been placed on the waitlist.')
-                : __('Your registration is pending confirmation.'))
-            ->action(__('View Event'), Route::has('admin.events.index')
-                ? route('admin.events.index')
-                : url('/admin/events'));
+        return new EventRegistrationMail(
+            member: $this->member,
+            eventName: $this->event->name,
+            status: $this->status,
+            isForChild: $isForChild,
+            childName: $childName,
+            eventDate: $eventDate,
+        );
     }
 
     public function toSms(object $notifiable): string

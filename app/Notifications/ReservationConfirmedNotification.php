@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Channels\SmsChannel;
+use App\Mail\ReservationConfirmedMail;
 use App\Models\ActivitySession;
 use App\Models\Member;
 use App\Models\MemberNotification;
@@ -11,10 +12,8 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
 
 class ReservationConfirmedNotification extends Notification implements ShouldQueue
 {
@@ -44,34 +43,19 @@ class ReservationConfirmedNotification extends Notification implements ShouldQue
 
     public function toMail(object $notifiable): mixed
     {
-        if (blank(config('mail.default')) || blank($notifiable->routeNotificationForMail())) {
-            return null;
-        }
-
         $recipient = $this->resolveRecipient();
-        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
+        $isForChild = $recipient->id !== $this->member->id;
+        $childName = $isForChild ? $this->member->name : '';
         $activity = $this->session->activity;
 
-        return (new MailMessage)
-            ->subject($recipient === $this->member
-                ? __('Reservation Confirmed')
-                : __(":name's Reservation Confirmed", ['name' => $name]))
-            ->greeting(__('Hi :name!', ['name' => $recipient->name]))
-            ->line($recipient === $this->member
-                ? __('Your reservation at :activity on :date at :time is confirmed.', [
-                    'activity' => $activity?->title ?? __('Activity'),
-                    'date' => $this->date->format('M d, Y'),
-                    'time' => Carbon::parse($this->session->starts_at)->format('H:i'),
-                ])
-                : __(":child's reservation at :activity on :date at :time is confirmed.", [
-                    'child' => $name,
-                    'activity' => $activity?->title ?? __('Activity'),
-                    'date' => $this->date->format('M d, Y'),
-                    'time' => Carbon::parse($this->session->starts_at)->format('H:i'),
-                ]))
-            ->action(__('View Reservation'), Route::has('admin.reservations')
-                ? route('admin.reservations')
-                : url('/admin/reservations'));
+        return new ReservationConfirmedMail(
+            member: $this->member,
+            activityTitle: $activity?->title ?? __('Activity'),
+            dateFormatted: $this->date->format('M d, Y'),
+            timeFormatted: Carbon::parse($this->session->starts_at)->format('H:i'),
+            isForChild: $isForChild,
+            childName: $childName,
+        );
     }
 
     public function toSms(object $notifiable): string

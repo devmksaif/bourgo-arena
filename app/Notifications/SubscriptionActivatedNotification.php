@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Channels\SmsChannel;
+use App\Mail\SubscriptionActivatedMail;
 use App\Models\Member;
 use App\Models\MemberNotification;
 use App\Models\Plan;
@@ -10,10 +11,8 @@ use App\Services\Members\PushNotificationService;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
 
 class SubscriptionActivatedNotification extends Notification implements ShouldQueue
 {
@@ -42,25 +41,16 @@ class SubscriptionActivatedNotification extends Notification implements ShouldQu
 
     public function toMail(object $notifiable): mixed
     {
-        if (blank(config('mail.default')) || blank($notifiable->routeNotificationForMail())) {
-            return null;
-        }
-
         $recipient = $this->resolveRecipient();
-        $name = $recipient === $this->member ? $recipient->name : $this->member->name;
+        $isForChild = $recipient->id !== $this->member->id;
+        $childName = $isForChild ? $this->member->name : '';
 
-        return (new MailMessage)
-            ->subject($recipient === $this->member
-                ? __('Your subscription is active!')
-                : __(":name's subscription is active!", ['name' => $name]))
-            ->greeting(__('Hi :name!', ['name' => $recipient->name]))
-            ->line($recipient === $this->member
-                ? __('Your subscription to :plan is now active.', ['plan' => $this->plan->name])
-                : __(":child's subscription to :plan is now active.", ['child' => $name, 'plan' => $this->plan->name]))
-            ->line(__('You can now enjoy all the benefits included in your plan.'))
-            ->action(__('View Subscription'), Route::has('admin.subscriptions.dashboard')
-                ? route('admin.subscriptions.dashboard')
-                : url('/admin/subscriptions'));
+        return new SubscriptionActivatedMail(
+            member: $this->member,
+            planName: $this->plan->name,
+            isForChild: $isForChild,
+            childName: $childName,
+        );
     }
 
     public function toSms(object $notifiable): string
