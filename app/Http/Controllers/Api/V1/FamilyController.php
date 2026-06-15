@@ -37,13 +37,24 @@ class FamilyController extends Controller
     ) {}
 
     /**
-     * Return authenticated member's children.
+     * Return family members.
+     *
+     * GET /family/children → children only.
+     * GET /family/members  → self + children.
      *
      * @return AnonymousResourceCollection<MemberResource>
      */
     public function index(Request $request): AnonymousResourceCollection
     {
         $parent = $request->user();
+
+        if ($request->route()->getName() === 'api.v1.family.children.index') {
+            return MemberResource::collection(collect($parent->children))->additional([
+                'success' => true,
+                'message' => null,
+            ]);
+        }
+
         $members = collect([$parent])->merge($parent->children);
 
         return MemberResource::collection($members)->additional([
