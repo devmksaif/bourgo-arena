@@ -136,7 +136,12 @@ class LoyaltyPaymentService
                 ]);
             }
 
-            if ($reservation->member_id !== $member->id && $reservation->member->parent_id !== $member->id) {
+            $isOwnItem = $reservation->member_id === $member->id;
+            $isChildOfMember = Member::where('id', $reservation->member_id)
+                ->where('parent_id', $member->id)
+                ->exists();
+
+            if (! $isOwnItem && ! $isChildOfMember) {
                 throw ValidationException::withMessages([
                     'reservation_id' => [__('This reservation does not belong to you.')],
                 ]);
@@ -167,7 +172,12 @@ class LoyaltyPaymentService
             ]);
         }
 
-        if ($subscription->member_id !== $member->id && $subscription->member->parent_id !== $member->id) {
+        $isOwnItem = $subscription->member_id === $member->id;
+        $isChildOfMember = Member::where('id', $subscription->member_id)
+            ->where('parent_id', $member->id)
+            ->exists();
+
+        if (! $isOwnItem && ! $isChildOfMember) {
             throw ValidationException::withMessages([
                 'subscription_id' => [__('This subscription does not belong to you.')],
             ]);

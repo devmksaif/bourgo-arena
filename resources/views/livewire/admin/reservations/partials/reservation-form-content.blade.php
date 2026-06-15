@@ -10,7 +10,7 @@
         <flux:input
             wire:model.live.debounce.300ms="memberSearch"
             type="search"
-            :placeholder="__('Search by name, email, or phone...')"
+            :placeholder="__('Search by name, email, phone, or parent info...')"
             icon="magnifying-glass"
         />
         <select class="w-full text-base h-48 rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
@@ -20,7 +20,13 @@
             @else
                 <option value="">{{ __('Select a client') }}</option>
                 @foreach ($this->memberList as $member)
-                    <option value="{{ $member->id }}">{{ $member->name }} — {{ $member->email }}</option>
+                    <option value="{{ $member->id }}">
+                        {{ $member->name }}
+                        @if($member->isChild())
+                            {{ __('(child of :parent)', ['parent' => $member->parent?->name ?? '—']) }}
+                        @endif
+                        — {{ $member->fallback_email ?? $member->email ?? __('No email') }}
+                    </option>
                 @endforeach
             @endif
         </select>
