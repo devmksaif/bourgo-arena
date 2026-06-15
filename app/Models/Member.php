@@ -357,7 +357,7 @@ class Member extends Authenticatable
     protected static function booted(): void
     {
         static::deleting(function (Member $member) {
-            $member->children()->update(['parent_id' => null]);
+            $member->children()->each->delete();
         });
     }
 

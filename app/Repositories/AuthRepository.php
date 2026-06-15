@@ -9,7 +9,7 @@ class AuthRepository
 {
     public function findMemberByIdentifier(?string $email, ?string $phone): ?Member
     {
-        $query = Member::query();
+        $query = Member::query()->whereNull('parent_id');
 
         if ($email) {
             $query->where('email', $email);

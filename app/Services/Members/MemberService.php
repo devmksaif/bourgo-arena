@@ -58,6 +58,10 @@ class MemberService
     {
         $this->memberRepository->scheduleDeletion($member, now()->addHours($hours));
 
+        $member->children()->each(function (Member $child) use ($hours) {
+            $this->memberRepository->scheduleDeletion($child, now()->addHours($hours));
+        });
+
         $member->notify(new AccountDeletionScheduled);
 
         // Revoke all tokens

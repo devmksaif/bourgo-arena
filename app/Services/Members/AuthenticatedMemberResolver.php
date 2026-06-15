@@ -15,6 +15,7 @@ class AuthenticatedMemberResolver
 
         $member = Member::query()
             ->where('email', $user->email)
+            ->whereNull('parent_id')
             ->whereNull('deleted_at')
             ->first();
 
