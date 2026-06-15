@@ -15,11 +15,11 @@
         />
         <select class="w-full text-base h-48 rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900"
             wire:model="{{ $prefix }}MemberId" required size="6">
-            @if ($prefix === 'create' && $this->members->isEmpty())
+            @if ($prefix === 'create' && $this->memberList->isEmpty())
                 <option value="" disabled>{{ __('No clients available') }}</option>
             @else
                 <option value="">{{ __('Select a client') }}</option>
-                @foreach ($this->members as $member)
+                @foreach ($this->memberList as $member)
                     <option value="{{ $member->id }}">{{ $member->name }} — {{ $member->email }}</option>
                 @endforeach
             @endif
