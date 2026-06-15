@@ -8,6 +8,7 @@ use App\Models\Member;
 use App\Models\OccupancyHourlyAggregate;
 use App\Models\Payment;
 use App\Models\RevenueSnapshot;
+use App\Models\Scopes\ActivePlanScope;
 use App\Models\Subscription;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -209,9 +210,12 @@ class AnalyticsService
     public function getPlanDistribution(): array
     {
         $planMetrics = Subscription::where('status', 'active')
+            ->whereNotNull('plan_id')
             ->select('plan_id', DB::raw('COUNT(*) as count'))
             ->groupBy('plan_id')
-            ->with('plan:id,name')
+            ->with(['plan' => function ($query) {
+                $query->withoutGlobalScope(ActivePlanScope::class)->select('id', 'name');
+            }])
             ->get();
 
         $labels = $planMetrics->map(fn ($s) => $s->plan?->name ?? 'Unknown')->toArray();
