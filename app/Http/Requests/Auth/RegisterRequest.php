@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Http\Requests\BaseFormRequest;
 use App\Rules\TunisianPhone;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends BaseFormRequest
@@ -17,8 +18,8 @@ class RegisterRequest extends BaseFormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:members,email'],
-            'phone' => ['required', 'string', new TunisianPhone, 'unique:members,phone'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('members', 'email')->whereNull('parent_id')],
+            'phone' => ['required', 'string', new TunisianPhone, Rule::unique('members', 'phone')->whereNull('parent_id')],
             'password' => ['required', 'confirmed', Password::defaults()],
             'date_of_birth' => ['required', 'date', 'before:today'],
             'gender' => ['required', 'string', 'in:male,female'],

@@ -108,6 +108,8 @@ class ManageFamilyFlyout extends Component
                         Member::query()->create([
                             'parent_id' => $this->parentId,
                             'name' => $childData['name'],
+                            'email' => $this->parent->email,
+                            'phone' => $this->parent->phone,
                             'date_of_birth' => $childData['date_of_birth'],
                             'gender' => $childData['gender'],
                             'status' => 'pending',

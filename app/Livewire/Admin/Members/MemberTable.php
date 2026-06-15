@@ -244,6 +244,12 @@ class MemberTable extends Component
         $member = Member::findOrFail($memberId);
         $this->authorize('update', $member);
 
+        if ($member->isChild()) {
+            $this->dispatch('toast', message: __('Loyalty adjustment is not available for managed child accounts.'), type: 'warning');
+
+            return;
+        }
+
         $this->loyaltyAdjustmentType = $type;
         $this->loyaltyAdjustmentAmount = 0;
         $this->loyaltyAdjustmentReason = '';

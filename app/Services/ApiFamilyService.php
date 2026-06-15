@@ -17,7 +17,7 @@ class ApiFamilyService
      */
     public function createChild(Member $parent, FamilyChildDTO $dto): Member
     {
-        return $this->familyRepository->createChild($parent, $this->mapChildPayload($dto));
+        return $this->familyRepository->createChild($parent, $this->mapChildPayload($dto, $parent));
     }
 
     /**
@@ -29,7 +29,7 @@ class ApiFamilyService
             return null;
         }
 
-        return $this->familyRepository->updateChild($child, $this->mapChildPayload($dto));
+        return $this->familyRepository->updateChild($child, $this->mapChildPayload($dto, $parent));
     }
 
     /**
@@ -71,12 +71,14 @@ class ApiFamilyService
      *
      * @return array<string, mixed>
      */
-    private function mapChildPayload(FamilyChildDTO $dto): array
+    private function mapChildPayload(FamilyChildDTO $dto, ?Member $parent = null): array
     {
         return [
             'name' => trim(($dto->firstName ?? '').' '.($dto->lastName ?? '')),
             'date_of_birth' => $dto->birthDate,
             'gender' => $dto->gender,
+            'email' => $parent?->email,
+            'phone' => $parent?->phone,
             'status' => 'active',
             'password' => null,
         ];

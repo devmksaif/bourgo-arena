@@ -98,6 +98,8 @@ class AddMemberFlyout extends Component
                         Member::query()->create([
                             'parent_id' => $member->id,
                             'name' => $childData['name'],
+                            'email' => $member->email,
+                            'phone' => $member->phone,
                             'date_of_birth' => $childData['date_of_birth'],
                             'gender' => $childData['gender'],
                             'status' => 'pending',
@@ -162,13 +164,13 @@ class AddMemberFlyout extends Component
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('members', 'email')->whereNull('deleted_at'),
+                Rule::unique('members', 'email')->whereNull('deleted_at')->whereNull('parent_id'),
             ],
             'phone' => [
                 'required',
                 'string',
                 new TunisianPhone,
-                Rule::unique('members', 'phone')->whereNull('deleted_at'),
+                Rule::unique('members', 'phone')->whereNull('deleted_at')->whereNull('parent_id'),
             ],
             'dateOfBirth' => [
                 'required',

@@ -27,6 +27,12 @@ class LoyaltyPaymentService
      */
     public function pay(Member $member, string $type, int $id, ?Request $request = null): Payment
     {
+        if ($member->isChild()) {
+            throw ValidationException::withMessages([
+                'member' => [__('Managed child accounts cannot use loyalty points.')],
+            ]);
+        }
+
         $request ??= request();
 
         return DB::transaction(function () use ($member, $type, $id, $request) {

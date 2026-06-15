@@ -21,7 +21,7 @@ class LoyaltyCalculatorService
     {
         $member = $subscription->member()->first();
 
-        if ($member === null) {
+        if ($member === null || $member->isChild()) {
             return false;
         }
 
@@ -55,7 +55,7 @@ class LoyaltyCalculatorService
         $member = $reservation->member()->first();
         $activity = $reservation->activity()->first();
 
-        if ($member === null || $activity === null) {
+        if ($member === null || $member->isChild() || $activity === null) {
             return false;
         }
 
@@ -110,7 +110,7 @@ class LoyaltyCalculatorService
 
     public function giftPoints(Member $member, int $points, string $reason): bool
     {
-        if ($points <= 0) {
+        if ($points <= 0 || $member->isChild()) {
             return false;
         }
 
@@ -138,7 +138,7 @@ class LoyaltyCalculatorService
 
     public function refundPoints(Member $member, int $points, string $reason): bool
     {
-        if ($points <= 0) {
+        if ($points <= 0 || $member->isChild()) {
             return false;
         }
 

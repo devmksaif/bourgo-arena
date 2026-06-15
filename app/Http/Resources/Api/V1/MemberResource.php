@@ -44,7 +44,7 @@ class MemberResource extends JsonResource
             'phone' => $this->phone,
             'formatted_phone' => $this->formatted_phone,
             'avatar_url' => $this->avatar_url,
-            'loyalty_points' => $this->loyalty_points ?? 0,
+            'loyalty_points' => $this->parent_id === null ? ($this->loyalty_points ?? 0) : 0,
             'birth_date' => $this->date_of_birth?->toDateString(),
             'gender' => $this->gender,
             'status' => $this->status,

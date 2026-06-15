@@ -44,14 +44,16 @@
                     >
                         {{ __('Overview') }}
                     </flux:navbar.item>
-                    <flux:navbar.item 
-                        icon="gift" 
-                        wire:click="$set('activeTab', 'loyalty')" 
-                        :current="$activeTab === 'loyalty'"
-                        class="cursor-pointer"
-                    >
-                        {{ __('Loyalty & Rewards') }}
-                    </flux:navbar.item>
+                    @unless ($member->isChild())
+                        <flux:navbar.item 
+                            icon="gift" 
+                            wire:click="$set('activeTab', 'loyalty')" 
+                            :current="$activeTab === 'loyalty'"
+                            class="cursor-pointer"
+                        >
+                            {{ __('Loyalty & Rewards') }}
+                        </flux:navbar.item>
+                    @endunless
                 </flux:navbar>
 
                 {{-- Tab Content Section --}}

@@ -84,7 +84,7 @@ class MemberDetailPanel extends Component
 
     public function loadLoyalty(): void
     {
-        if ($this->member === null) {
+        if ($this->member === null || $this->member->isChild()) {
             return;
         }
 
@@ -96,6 +96,12 @@ class MemberDetailPanel extends Component
     public function updatedActiveTab(string $value): void
     {
         if ($value === 'loyalty') {
+            if ($this->member?->isChild()) {
+                $this->activeTab = 'profile';
+
+                return;
+            }
+
             $this->loadLoyalty();
         }
     }
