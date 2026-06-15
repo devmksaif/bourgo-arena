@@ -130,7 +130,9 @@ class LoyaltyCalculatorService
         );
 
         if ($success) {
-            $member->notify(new LoyaltyPointsUpdatedNotification($member, $points, 'gift', $reason));
+            $notification = new LoyaltyPointsUpdatedNotification($member, $points, 'gift', $reason);
+            $member->notify($notification);
+            $notification->syncToMemberDashboardAndPush();
         }
 
         return $success;
@@ -188,7 +190,9 @@ class LoyaltyCalculatorService
                 'created_at' => now(),
             ]);
 
-            $lockedMember->notify(new LoyaltyPointsUpdatedNotification($lockedMember, $actualPointsToRefund, 'refund', $reason));
+            $refundNotification = new LoyaltyPointsUpdatedNotification($lockedMember, $actualPointsToRefund, 'refund', $reason);
+            $lockedMember->notify($refundNotification);
+            $refundNotification->syncToMemberDashboardAndPush();
 
             return true;
         });

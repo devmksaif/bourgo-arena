@@ -16,7 +16,7 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
 {
     use Queueable;
 
-    public int $tries = 3;
+    public int $tries = 1;
 
     public function __construct(
         public Member $member,
@@ -63,9 +63,6 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
                 'reason' => $this->reason,
             ]);
 
-        // Explicitly create MemberNotification record for the dashboard and trigger Push
-        $this->syncToMemberDashboardAndPush();
-
         return [
             'title' => $title,
             'message' => $message,
@@ -76,7 +73,7 @@ class LoyaltyPointsUpdatedNotification extends Notification implements ShouldQue
         ];
     }
 
-    protected function syncToMemberDashboardAndPush(): void
+    public function syncToMemberDashboardAndPush(): void
     {
         $title = $this->type === 'gift'
             ? __('Points Gifted from Bourgo Arena')

@@ -88,7 +88,7 @@ test('LoyaltyPointsUpdatedNotification respects preferences', function () {
     $this->app->instance(PushNotificationService::class, $mock);
 
     $notification = new LoyaltyPointsUpdatedNotification($member1, 10, 'gift', 'Welcome bonus');
-    $notification->toArray($member1);
+    $notification->syncToMemberDashboardAndPush();
 
     // Member 2: disabled
     $member2 = Member::factory()->create([
@@ -101,5 +101,5 @@ test('LoyaltyPointsUpdatedNotification respects preferences', function () {
     $this->app->instance(PushNotificationService::class, $mock2);
 
     $notification2 = new LoyaltyPointsUpdatedNotification($member2, 10, 'gift', 'Welcome bonus');
-    $notification2->toArray($member2);
+    $notification2->syncToMemberDashboardAndPush();
 });

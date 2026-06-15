@@ -354,6 +354,13 @@ class Member extends Authenticatable
         return $this->phone ?? $this->parent?->phone;
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function (Member $member) {
+            $member->children()->update(['parent_id' => null]);
+        });
+    }
+
     public function getRoleAttribute(): UserRole
     {
         return UserRole::Member;
