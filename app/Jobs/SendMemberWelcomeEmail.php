@@ -21,8 +21,6 @@ class SendMemberWelcomeEmail implements ShouldQueue
     public function __construct(
         public int $memberId,
         public string $temporaryPassword,
-        public string $onboardingUrl,
-        public string $expiresAt,
     ) {}
 
     public function retryUntil(): DateTimeInterface
@@ -50,8 +48,6 @@ class SendMemberWelcomeEmail implements ShouldQueue
         Mail::send(new MemberWelcomeEmailMail(
             member: $member,
             temporaryPassword: $this->temporaryPassword,
-            onboardingUrl: $this->onboardingUrl,
-            expiresAt: $this->expiresAt,
         ));
     }
 }

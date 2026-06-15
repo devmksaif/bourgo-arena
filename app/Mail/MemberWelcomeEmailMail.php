@@ -19,8 +19,6 @@ class MemberWelcomeEmailMail extends Mailable implements ShouldQueue
     public function __construct(
         public Member $member,
         public string $temporaryPassword,
-        public string $onboardingUrl,
-        public string $expiresAt,
     ) {}
 
     public function envelope(): Envelope
@@ -31,7 +29,7 @@ class MemberWelcomeEmailMail extends Mailable implements ShouldQueue
 
         return new Envelope(
             to: $this->member->fallback_email,
-            subject: __('Welcome to :app - complete your account setup', ['app' => config('app.name')]),
+            subject: __('Welcome to :app', ['app' => config('app.name')]),
         );
     }
 

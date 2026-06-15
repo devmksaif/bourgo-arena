@@ -128,8 +128,6 @@ class AddMemberFlyout extends Component
             SendMemberWelcomeEmail::dispatch(
                 $member->id,
                 $temporaryPassword,
-                $onboarding['url'],
-                $onboarding['expires_at']->toDateTimeString(),
             );
             SendMemberWelcomeSms::dispatch($member->id);
             SendMemberWelcomePush::dispatch($member->id);
