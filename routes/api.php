@@ -90,6 +90,13 @@ Route::prefix('v1')->group(function () {
         Route::get('tiers', [TierController::class, 'index'])->name(
             'api.v1.tiers.index',
         );
+
+        Route::get('ping', function () {
+            return response()->json([
+                'status' => 'ok',
+                'timestamp' => now()->toIso8601String(),
+            ]);
+        })->name('api.v1.ping');
     });
 
     // All other routes require a valid API token (device token or Sanctum token)
