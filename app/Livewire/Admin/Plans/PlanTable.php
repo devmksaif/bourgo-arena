@@ -468,6 +468,7 @@ class PlanTable extends Component
             ->when($this->search !== '', function (Builder $query): void {
                 $query->where('name', 'like', "%{$this->search}%");
             })
+            ->with('service')
             ->withCount('subscriptions', 'courses')
             ->orderBy($this->sortBy, $this->sortDirection)
             ->paginate($this->perPage);

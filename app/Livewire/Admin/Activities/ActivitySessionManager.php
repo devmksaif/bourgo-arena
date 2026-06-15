@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\ActivitySessionException;
 use App\Models\ApiReservation;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -180,20 +181,89 @@ class ActivitySessionManager extends Component
         ];
     }
 
-    public function isSessionCancelled(int $sessionId, Carbon $date): bool
+    private ?Collection $_reservationCounts = null;
+
+    private ?Collection $_cancelledExceptions = null;
+
+    private function periodStart(): Carbon
     {
-        return ActivitySessionException::where('activity_session_id', $sessionId)
-            ->where('date', $date->format('Y-m-d'))
+        return $this->viewMode === 'month' ? $this->monthStart : $this->weekStart;
+    }
+
+    private function periodEnd(): Carbon
+    {
+        return $this->viewMode === 'month' ? $this->monthEnd : $this->weekEnd;
+    }
+
+    private function loadReservationCounts(): Collection
+    {
+        $sessionIds = $this->sessions()->pluck('id');
+
+        if ($sessionIds->isEmpty()) {
+            return collect();
+        }
+
+        return ApiReservation::whereIn('activity_session_id', $sessionIds)
+            ->where('status', 'confirmed')
+            ->whereBetween('date', [$this->periodStart()->format('Y-m-d'), $this->periodEnd()->format('Y-m-d')])
+            ->selectRaw('activity_session_id, date, COUNT(*) as count')
+            ->groupBy('activity_session_id', 'date')
+            ->get()
+            ->keyBy(fn ($item) => $item->activity_session_id.'-'.$item->date);
+    }
+
+    private function loadCancelledExceptions(): Collection
+    {
+        $sessionIds = $this->sessions()->pluck('id');
+
+        if ($sessionIds->isEmpty()) {
+            return collect();
+        }
+
+        return ActivitySessionException::whereIn('activity_session_id', $sessionIds)
             ->where('is_cancelled', true)
-            ->exists();
+            ->whereBetween('date', [$this->periodStart()->format('Y-m-d'), $this->periodEnd()->format('Y-m-d')])
+            ->get()
+            ->keyBy(fn ($item) => $item->activity_session_id.'-'.$item->date);
+    }
+
+    public function getSessionStatus($session, Carbon $date): string
+    {
+        if ($this->_cancelledExceptions === null) {
+            $this->_cancelledExceptions = $this->loadCancelledExceptions();
+        }
+
+        $key = $session->id.'-'.$date->format('Y-m-d');
+
+        if ($session->is_cancelled || $this->_cancelledExceptions->has($key)) {
+            return 'canceled';
+        }
+
+        $startDateTime = Carbon::parse($date->format('Y-m-d').' '.$session->starts_at);
+
+        if ($startDateTime->isPast()) {
+            return 'ended';
+        }
+
+        return 'setted';
     }
 
     public function getReservationsCount(int $sessionId, Carbon $date): int
     {
-        return ApiReservation::where('activity_session_id', $sessionId)
-            ->where('date', $date->format('Y-m-d'))
-            ->where('status', 'confirmed')
-            ->count();
+        if ($this->_reservationCounts === null) {
+            $this->_reservationCounts = $this->loadReservationCounts();
+        }
+
+        return $this->_reservationCounts->get($sessionId.'-'.$date->format('Y-m-d'))?->count ?? 0;
+    }
+
+    public function isSessionCancelled(int $sessionId, Carbon $date): bool
+    {
+        if ($this->_cancelledExceptions === null) {
+            $this->_cancelledExceptions = $this->loadCancelledExceptions();
+        }
+
+        return $this->_cancelledExceptions->has($sessionId.'-'.$date->format('Y-m-d'));
     }
 
     public function openSessionDetails(int $sessionId, string $dateString): void

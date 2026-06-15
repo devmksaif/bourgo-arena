@@ -269,6 +269,7 @@ class EventManager extends Component
             ->when($this->serviceIdFilter, function ($query) {
                 $query->where('service_id', $this->serviceIdFilter);
             })
+            ->with('service')
             ->withCount('participants')
             ->latest()
             ->paginate(6);

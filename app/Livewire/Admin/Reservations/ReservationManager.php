@@ -384,6 +384,7 @@ class ReservationManager extends Component
     {
         return Activity::query()
             ->active()
+            ->with('service')
             ->orderBy('title')
             ->limit(100)
             ->get();

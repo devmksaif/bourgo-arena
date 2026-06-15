@@ -21,31 +21,8 @@ class AnalyticsService
         $startOfLastMonth = $now->copy()->subMonth()->startOfMonth();
         $endOfLastMonth = $now->copy()->subMonth()->endOfMonth();
 
-        $revenueMtd = Payment::whereIn('status', ['completed', 'paid', 'confirmed'])
-            ->where('driver', '!=', 'loyalty')
-            ->where('created_at', '>=', $startOfMonth)
-            ->sum('amount')
-            + Subscription::whereDate('created_at', '>=', $startOfMonth)
-                ->whereIn('status', ['active', 'expired'])
-                ->where('payment_method', '!=', 'loyalty_points')
-                ->sum('amount_paid')
-            + ApiReservation::whereDate('created_at', '>=', $startOfMonth)
-                ->where('status', 'confirmed')
-                ->whereDoesntHave('payments', fn ($q) => $q->where('driver', 'loyalty'))
-                ->sum('price');
-
-        $revenueLastMonth = Payment::whereIn('status', ['completed', 'paid', 'confirmed'])
-            ->where('driver', '!=', 'loyalty')
-            ->whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
-            ->sum('amount')
-            + Subscription::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
-                ->whereIn('status', ['active', 'expired'])
-                ->where('payment_method', '!=', 'loyalty_points')
-                ->sum('amount_paid')
-            + ApiReservation::whereBetween('created_at', [$startOfLastMonth, $endOfLastMonth])
-                ->where('status', 'confirmed')
-                ->whereDoesntHave('payments', fn ($q) => $q->where('driver', 'loyalty'))
-                ->sum('price');
+        $revenueMtd = $this->sumRevenueSince($startOfMonth);
+        $revenueLastMonth = $this->sumRevenueBetween($startOfLastMonth, $endOfLastMonth);
 
         $activeSubs = Subscription::where('status', 'active')
             ->where(function ($q) {
@@ -117,33 +94,27 @@ class AnalyticsService
 
     public function getSubscriptionDistribution(): array
     {
-        $allStatuses = [
-            'Active' => [
-                'count' => Subscription::where('status', 'active')
-                    ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>', now()))
-                    ->count(),
-                'colorKey' => 'emerald',
-            ],
-            'Expired' => [
-                'count' => Subscription::where('status', 'expired')->count(),
-                'colorKey' => 'rose',
-            ],
-            'Suspended' => [
-                'count' => Subscription::where('status', 'suspended')->count(),
-                'colorKey' => 'amber',
-            ],
-            'Pending' => [
-                'count' => Subscription::where('status', 'pending')->count(),
-                'colorKey' => 'indigo',
-            ],
-            'Cancelled' => [
-                'count' => Subscription::where('status', 'cancelled')->count(),
-                'colorKey' => 'zinc',
-            ],
+        $now = now()->toDateTimeString();
+
+        $counts = Subscription::query()
+            ->selectRaw("
+                COUNT(CASE WHEN status = 'active' AND (ends_at IS NULL OR ends_at > ?) THEN 1 END) as active_count,
+                COUNT(CASE WHEN status = 'expired' THEN 1 END) as expired_count,
+                COUNT(CASE WHEN status = 'suspended' THEN 1 END) as suspended_count,
+                COUNT(CASE WHEN status = 'pending' THEN 1 END) as pending_count,
+                COUNT(CASE WHEN status = 'cancelled' THEN 1 END) as cancelled_count
+            ", [$now])
+            ->first();
+
+        $map = [
+            'Active' => ['count' => (int) $counts->active_count, 'colorKey' => 'emerald'],
+            'Expired' => ['count' => (int) $counts->expired_count, 'colorKey' => 'rose'],
+            'Suspended' => ['count' => (int) $counts->suspended_count, 'colorKey' => 'amber'],
+            'Pending' => ['count' => (int) $counts->pending_count, 'colorKey' => 'indigo'],
+            'Cancelled' => ['count' => (int) $counts->cancelled_count, 'colorKey' => 'zinc'],
         ];
 
-        // Only include statuses that have at least one subscription
-        $filtered = array_filter($allStatuses, fn ($s) => $s['count'] > 0);
+        $filtered = array_filter($map, fn ($s) => $s['count'] > 0);
 
         return [
             'labels' => array_keys($filtered),
@@ -329,23 +300,28 @@ class AnalyticsService
 
     public function getReservationMetrics(int $days = 30, ?string $from = null, ?string $to = null): array
     {
-        $baseQuery = ApiReservation::query();
+        $query = ApiReservation::query()
+            ->selectRaw('
+                COUNT(*) as total_count,
+                COUNT(CASE WHEN cancelled_at IS NOT NULL THEN 1 END) as canceled_count,
+                COALESCE(SUM(price), 0) as total_revenue
+            ');
 
         if ($from && $to) {
-            $baseQuery->whereBetween('created_at', [$from, Carbon::parse($to)->endOfDay()]);
+            $query->whereBetween('created_at', [$from, Carbon::parse($to)->endOfDay()]);
         } else {
-            $baseQuery->where('created_at', '>=', now()->subDays($days));
+            $query->where('created_at', '>=', now()->subDays($days));
         }
 
-        $total = (clone $baseQuery)->count();
-        $canceled = (clone $baseQuery)->whereNotNull('cancelled_at')->count();
-        $revenue = (clone $baseQuery)->sum('price');
+        $result = $query->first();
+        $total = (int) $result->total_count;
+        $canceled = (int) $result->canceled_count;
 
         return [
             'total_reservations' => $total,
             'canceled_reservations' => $canceled,
             'cancellation_rate' => $total > 0 ? round(($canceled / $total) * 100, 1) : 0,
-            'reservation_revenue' => round((float) $revenue, 2),
+            'reservation_revenue' => round((float) $result->total_revenue, 2),
         ];
     }
 
@@ -368,5 +344,39 @@ class AnalyticsService
             'entries' => $records->map(fn ($r) => (int) ($r->total_entries ?? 0))->toArray(),
             'exits' => $records->map(fn ($r) => (int) ($r->total_exits ?? 0))->toArray(),
         ];
+    }
+
+    private function sumRevenueSince($start): float
+    {
+        return
+            Payment::whereIn('status', ['completed', 'paid', 'confirmed'])
+                ->where('driver', '!=', 'loyalty')
+                ->where('created_at', '>=', $start)
+                ->sum('amount')
+            + Subscription::whereDate('created_at', '>=', $start)
+                ->whereIn('status', ['active', 'expired'])
+                ->where('payment_method', '!=', 'loyalty_points')
+                ->sum('amount_paid')
+            + ApiReservation::whereDate('created_at', '>=', $start)
+                ->where('status', 'confirmed')
+                ->whereDoesntHave('payments', fn ($q) => $q->where('driver', 'loyalty'))
+                ->sum('price');
+    }
+
+    private function sumRevenueBetween($start, $end): float
+    {
+        return
+            Payment::whereIn('status', ['completed', 'paid', 'confirmed'])
+                ->where('driver', '!=', 'loyalty')
+                ->whereBetween('created_at', [$start, $end])
+                ->sum('amount')
+            + Subscription::whereBetween('created_at', [$start, $end])
+                ->whereIn('status', ['active', 'expired'])
+                ->where('payment_method', '!=', 'loyalty_points')
+                ->sum('amount_paid')
+            + ApiReservation::whereBetween('created_at', [$start, $end])
+                ->where('status', 'confirmed')
+                ->whereDoesntHave('payments', fn ($q) => $q->where('driver', 'loyalty'))
+                ->sum('price');
     }
 }

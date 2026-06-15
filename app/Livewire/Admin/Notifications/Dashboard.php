@@ -363,9 +363,15 @@ class Dashboard extends Component
             ->orderBy('name')
             ->get();
 
-        $totalSent = NotificationLog::query()->where('status', 'sent')->count();
-        $totalFailed = NotificationLog::query()->where('status', 'failed')->count();
-        $totalQueued = NotificationLog::query()->where('status', 'queued')->count();
+        $statusCounts = NotificationLog::query()
+            ->selectRaw("COUNT(*) FILTER (WHERE status = 'sent') as sent")
+            ->selectRaw("COUNT(*) FILTER (WHERE status = 'failed') as failed")
+            ->selectRaw("COUNT(*) FILTER (WHERE status = 'queued') as queued")
+            ->first();
+
+        $totalSent = (int) $statusCounts->sent;
+        $totalFailed = (int) $statusCounts->failed;
+        $totalQueued = (int) $statusCounts->queued;
         $totalAll = $totalSent + $totalFailed + $totalQueued;
         $successRate = $totalAll > 0 ? round(($totalSent / $totalAll) * 100) : 100;
 

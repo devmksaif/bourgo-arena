@@ -1,5 +1,3 @@
-@vite('resources/js/app.js')
-
 <style>
     @keyframes fadeInUp {
         from { opacity: 0; transform: translateY(12px); }

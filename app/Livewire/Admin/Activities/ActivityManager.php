@@ -233,6 +233,7 @@ class ActivityManager extends Component
     public function activities(): LengthAwarePaginator
     {
         $activities = Activity::query()
+            ->with('service')
             ->withCount('sessions')
             ->when($this->search !== '', function (Builder $query): void {
                 $term = '%'.$this->search.'%';

@@ -121,7 +121,7 @@
                             <div class="space-y-1.5">
                                 @foreach ($daySessions as $session)
                                     @php
-                                        $status = $session->getStatus($date);
+                                        $status = $this->getSessionStatus($session, $date);
                                         $reservationsCount = $this->getReservationsCount($session->id, $date);
                                         $isReserved = $reservationsCount > 0;
                                     @endphp
@@ -216,7 +216,7 @@
                                 <div class="mt-2 space-y-1.5">
                                     @foreach ($daySessions->take(4) as $session)
                                         @php
-                                            $status = $session->getStatus($date);
+                                            $status = $this->getSessionStatus($session, $date);
                                             $reservationsCount = $this->getReservationsCount($session->id, $date);
                                             $isReserved = $reservationsCount > 0;
                                         @endphp
