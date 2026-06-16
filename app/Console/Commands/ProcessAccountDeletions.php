@@ -31,9 +31,8 @@ class ProcessAccountDeletions extends Command
             ->where('scheduled_for_deletion_at', '<=', now())
             ->get()
             ->each(function (Member $member) {
-                // Revoke all tokens before deletion
-                $member->tokens()->delete();
-                $member->delete();
+                // Purge all associated data and the account itself.
+                $member->forceDelete();
             })
             ->count();
 

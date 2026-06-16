@@ -82,6 +82,6 @@ class FamilyRepository
      */
     public function deleteChild(Member $child): bool
     {
-        return $child->delete();
+        return $child->forceDelete();
     }
 }

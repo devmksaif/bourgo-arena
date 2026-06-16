@@ -57,7 +57,7 @@ test('delete own child succeeds', function () {
 
     $response->assertSuccessful();
 
-    $this->assertSoftDeleted('members', ['id' => $child->id]);
+    $this->assertDatabaseMissing('members', ['id' => $child->id]);
 });
 
 test('update own child succeeds and uploads avatar', function () {

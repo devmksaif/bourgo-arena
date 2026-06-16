@@ -238,6 +238,16 @@ class Member extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function courtSlots(): HasMany
+    {
+        return $this->hasMany(CourtSlot::class);
+    }
+
     public function hasAccessToCourse(Course $course): bool
     {
         return $this->validSubscriptions()
@@ -354,12 +364,6 @@ class Member extends Authenticatable
         return $this->phone ?? $this->parent?->phone;
     }
 
-    protected static function booted(): void
-    {
-        static::deleting(function (Member $member) {
-            $member->children->each->delete();
-        });
-    }
 
     public function getRoleAttribute(): UserRole
     {
@@ -378,5 +382,48 @@ class Member extends Authenticatable
     public function routeNotificationForSms(): ?string
     {
         return $this->fallback_phone;
+    }
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Member $member): void {
+            // Recursively purge child accounts first.
+            $member->children->each->forceDelete();
+
+            // Remove stored avatar file.
+            if (filled($member->avatar) && ! filter_var($member->avatar, FILTER_VALIDATE_URL)) {
+                Storage::disk(config('filesystems.default'))->delete($member->avatar);
+            }
+
+            // Revoke all API tokens.
+            $member->tokens()->delete();
+
+            // Delete financial records.
+            $member->payments()->delete();
+
+            // Delete platform audit logs tied to the member.
+            NotificationLog::where('member_id', $member->id)->delete();
+            SubscriptionAuditLog::where('from_member_id', $member->id)
+                ->orWhere('to_member_id', $member->id)
+                ->delete();
+
+            // Delete bookings and any court slots booked by the member.
+            $member->bookings()->delete();
+            $member->courtSlots()->delete();
+
+            // Delete reservations and subscriptions.
+            $member->reservations()->delete();
+            $member->subscriptions()->delete();
+
+            // Delete loyalty records.
+            $member->loyaltyPoints()->delete();
+            LoyaltyAuditLog::where('member_id', $member->id)->delete();
+
+            // Delete member-specific records.
+            $member->deviceTokens()->delete();
+            $member->notifications()->delete();
+            $member->onboardingTokens()->delete();
+            DeviceAccessToken::where('member_id', $member->id)->delete();
+        });
     }
 }

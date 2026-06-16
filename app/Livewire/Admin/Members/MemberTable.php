@@ -227,7 +227,7 @@ class MemberTable extends Component
         $member = Member::findOrFail($this->actionMemberId);
         $this->authorize('delete', $member);
 
-        $member->delete();
+        $member->forceDelete();
 
         if (session('members.selected_member_id') === $this->actionMemberId) {
             session()->forget('members.selected_member_id');
