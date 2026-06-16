@@ -18,7 +18,7 @@ class CreateSessionForm extends Component
     #[Validate('required|integer|min:0|max:6')]
     public $day_of_week = 0; // 0 = Monday
 
-    #[Validate('required|string')]
+    #[Validate('required|date_format:H:i')]
     public $starts_at = '12:00';
 
     #[Validate('required|integer|min:15')]
@@ -30,8 +30,8 @@ class CreateSessionForm extends Component
     #[Validate('required|date')]
     public $starts_at_date;
 
-    #[Validate('required|date|after_or_equal:starts_at_date')]
-    public $ends_at_date;
+    #[Validate('nullable|date|after_or_equal:starts_at_date')]
+    public $ends_at_date = null;
 
     public function mount()
     {
@@ -92,7 +92,7 @@ class CreateSessionForm extends Component
             ]);
 
             $this->dispatch('course-session-created');
-            $this->reset(['course_id', 'starts_at', 'duration_minutes', 'capacity']);
+            $this->reset(['course_id', 'day_of_week', 'starts_at', 'duration_minutes', 'capacity', 'ends_at_date']);
 
             Flux::modal('create-course-session-modal')->close();
             $this->dispatch('toast', message: __('Course schedule added successfully!'), type: 'success');

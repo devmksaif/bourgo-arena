@@ -6,7 +6,6 @@ use App\Models\Booking;
 use App\Models\CourseSession;
 use App\Models\CourseSessionException;
 use Carbon\Carbon;
-use Flux\Flux;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -196,7 +195,6 @@ class CourseSessionManager extends Component
         }
 
         $this->dispatch('open-create-course-session', dayIndex: $dayIndex, date: $date);
-        Flux::modal('create-course-session')->show();
     }
 
     public function render()

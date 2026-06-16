@@ -11,7 +11,7 @@
                     <flux:label>{{ __('Course') }}</flux:label>
                     <flux:select wire:model="course_id" :placeholder="__('Select a course...')" required searchable>
                         @foreach($courses as $course)
-                            <flux:select.option value="{{ $course->id }}">{{ __($course->name) }}</flux:select.select.option>
+                            <flux:select.option value="{{ $course->id }}">{{ __($course->name) }}</flux:select.option>
                         @endforeach
                     </flux:select>
                     <div class="min-h-[20px]"><flux:error name="course_id" /></div>
