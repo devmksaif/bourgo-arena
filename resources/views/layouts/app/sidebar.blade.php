@@ -109,7 +109,7 @@
 
             <flux:spacer />
 
-            <flux:dropdown position="top" align="end" wire:key="mobile-header-user-dropdown">
+            <flux:dropdown position="top" align="end" wire:key="mobile-header-user-dropdown" wire:ignore>
                 <flux:profile
                     :initials="auth()->user()->initials()"
                     icon-trailing="chevron-down"

@@ -1,4 +1,4 @@
-<flux:dropdown position="bottom" align="start" wire:key="desktop-user-menu-dropdown">
+<flux:dropdown position="bottom" align="start" wire:key="desktop-user-menu-dropdown" wire:ignore>
     <flux:sidebar.profile
         :name="auth()->user()->name"
         :initials="auth()->user()->initials()"
