@@ -1,27 +1,29 @@
 <div
     x-data="{
         open: @entangle('isOpen').live,
-        init() {
-            window.addEventListener('keydown', (e) => {
-                if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-                    e.preventDefault();
-                    if (this.open) {
-                        $wire.closePalette();
-                    } else {
-                        $wire.openPalette();
-                        this.$nextTick(() => this.$refs.searchInput?.focus());
-                    }
-                }
-                if (e.key === 'Escape' && this.open) {
-                    $wire.closePalette();
-                }
-            });
-            window.addEventListener('open-global-search', () => {
+        handleKeydown(e) {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                this.togglePalette();
+            } else if (e.key === 'Escape' && this.open) {
+                $wire.closePalette();
+            }
+        },
+        togglePalette() {
+            if (this.open) {
+                $wire.closePalette();
+            } else {
                 $wire.openPalette();
                 this.$nextTick(() => this.$refs.searchInput?.focus());
-            });
+            }
+        },
+        openFromEvent() {
+            $wire.openPalette();
+            this.$nextTick(() => this.$refs.searchInput?.focus());
         }
     }"
+    x-on:keydown.window="handleKeydown($event)"
+    x-on:open-global-search.window="openFromEvent()"
 >
     {{-- Backdrop --}}
     <div

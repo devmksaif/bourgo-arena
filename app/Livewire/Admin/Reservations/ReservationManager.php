@@ -44,8 +44,6 @@ class ReservationManager extends Component
 
     public bool $showEditModal = false;
 
-    public Collection $memberList;
-
     public string $memberSearch = '';
 
     public string $activitySearch = '';
@@ -372,18 +370,8 @@ class ReservationManager extends Component
         return $this->baseQuery()->paginate($this->perPage);
     }
 
-    public function mount(): void
-    {
-        $this->memberList = collect();
-        $this->loadMembers();
-    }
-
-    public function updatedMemberSearch(): void
-    {
-        $this->loadMembers();
-    }
-
-    private function loadMembers(): void
+    #[Computed]
+    public function memberList(): Collection
     {
         $query = Member::query()->orderBy('name');
 
@@ -401,7 +389,7 @@ class ReservationManager extends Component
             });
         }
 
-        $this->memberList = $query->get();
+        return $query->limit(50)->get();
     }
 
     #[Computed]
@@ -587,7 +575,7 @@ class ReservationManager extends Component
                 'member.validSubscriptions.plan',
                 'activity',
                 'session',
-                'payments' => fn ($query) => $query->orderByDesc('id'),
+                'payments' => fn ($query) => $query->orderByDesc('id')->limit(2),
             ])
             ->withCount('payments')
             ->when($this->search !== '', function (Builder $query): void {

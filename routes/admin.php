@@ -22,13 +22,13 @@ use Illuminate\Support\Facades\Route;
 // -------------------------------------------------------------
 Route::middleware('role:admin,manager')->group(function () {
 
-    Route::get('/search', SearchResults::class)
+    Route::livewire('/search', SearchResults::class)
         ->name('admin.search');
 
     Route::view('/members', 'livewire.admin.members.dashboard')
         ->name('admin.members');
 
-    Route::get('/reservations', ReservationManager::class)
+    Route::livewire('/reservations', ReservationManager::class)
         ->name('admin.reservations.index');
 
     Route::view('/subscriptions', 'livewire.admin.subscriptions.dashboard')
@@ -37,16 +37,16 @@ Route::middleware('role:admin,manager')->group(function () {
     Route::view('/subscriptions/expiring', 'livewire.admin.subscriptions.expiring')
         ->name('admin.subscriptions.expiring');
 
-    Route::get('/course-sessions', CourseSessionManager::class)
+    Route::livewire('/course-sessions', CourseSessionManager::class)
         ->name('admin.course-sessions.index');
 
-    Route::get('/activities', ActivityManager::class)
+    Route::livewire('/activities', ActivityManager::class)
         ->name('admin.activities.index');
 
-    Route::get('/activities/{activity}/sessions', ActivitySessionManager::class)
+    Route::livewire('/activities/{activity}/sessions', ActivitySessionManager::class)
         ->name('admin.activities.sessions');
 
-    Route::get('/activities/{activity}/slots', ActivitySlotsManager::class)
+    Route::livewire('/activities/{activity}/slots', ActivitySlotsManager::class)
         ->name('admin.activities.slots');
 });
 
@@ -56,7 +56,7 @@ Route::middleware('role:admin,manager')->group(function () {
 // -------------------------------------------------------------
 Route::prefix('admin')->middleware('role:admin')->group(function () {
 
-    Route::get('/payments/audit', AuditLogs::class)
+    Route::livewire('/payments/audit', AuditLogs::class)
         ->name('admin.payments.audit');
 
     Route::get('/payments/audit/export', [PaymentAuditController::class, 'exportCsv'])
@@ -65,13 +65,13 @@ Route::prefix('admin')->middleware('role:admin')->group(function () {
     Route::view('/plans', 'livewire.admin.plans.dashboard')
         ->name('admin.plans');
 
-    Route::get('/courses', CourseManager::class)
+    Route::livewire('/courses', CourseManager::class)
         ->name('admin.courses.index');
 
-    Route::get('/managers', Index::class)
+    Route::livewire('/managers', Index::class)
         ->name('admin.managers.index');
 
-    Route::get('/services', ServiceManager::class)
+    Route::livewire('/services', ServiceManager::class)
         ->name('admin.services.index');
 });
 
@@ -79,15 +79,15 @@ Route::prefix('admin')->middleware('role:admin')->group(function () {
 // Admin & Manager routes with /admin prefix
 // -------------------------------------------------------------
 Route::prefix('admin')->middleware('role:admin,manager')->group(function () {
-    Route::get('/events', EventManager::class)
+    Route::livewire('/events', EventManager::class)
         ->name('admin.events.index');
 
-    Route::get('/events/{event}/participants', EventParticipants::class)
+    Route::livewire('/events/{event}/participants', EventParticipants::class)
         ->name('admin.events.participants');
 
-    Route::get('/events/{event}/bracket', EventBracketManager::class)
+    Route::livewire('/events/{event}/bracket', EventBracketManager::class)
         ->name('admin.events.bracket');
 
-    Route::get('/notifications', NotificationDashboard::class)
+    Route::livewire('/notifications', NotificationDashboard::class)
         ->name('admin.notifications');
 });

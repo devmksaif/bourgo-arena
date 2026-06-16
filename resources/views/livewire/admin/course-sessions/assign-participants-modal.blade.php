@@ -1,6 +1,6 @@
 <div>
     <flux:modal name="assign-participants-modal" variant="flyout" class="max-w-xl w-full">
-        <div wire:ignore.self>
+        <div wire:key="assign-participants-content">
             @if ($session && $date)
                 <div class="space-y-6 pt-4">
                     <div>

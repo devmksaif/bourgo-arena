@@ -1,6 +1,6 @@
 <div>
     <flux:modal name="edit-activity-master-session-modal" variant="flyout" class="max-w-lg w-full" x-on:hidden="$wire.closeEditMasterModal()">
-        <div wire:ignore.self>
+        <div>
             <form wire:submit.prevent="saveMasterSession" class="space-y-6">
                 <div>
                     <flux:heading size="lg">{{ __('Edit Master Schedule') }}</flux:heading>
@@ -51,7 +51,7 @@
     </flux:modal>
 
     <flux:modal name="delete-activity-master-session-modal" class="max-w-sm w-full">
-        <div wire:ignore.self class="space-y-6 p-2">
+        <div class="space-y-6 p-2">
             <div class="flex flex-col items-center text-center">
                 <div class="mb-4 flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
                     <flux:icon name="trash" variant="outline" class="size-6" />

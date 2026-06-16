@@ -34,7 +34,7 @@ Route::get('/payments/mock-gateway', function (Request $request) {
 })->name('payments.mock-gateway');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', Dashboard::class)
+    Route::livewire('/dashboard', Dashboard::class)
         ->middleware('role:admin,manager')
         ->name('dashboard');
 

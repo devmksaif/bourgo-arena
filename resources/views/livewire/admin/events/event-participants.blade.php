@@ -98,7 +98,7 @@
                         </div>
 
                         <div x-on:click.stop>
-                            <flux:dropdown offset="-10">
+                            <flux:dropdown wire:key="participant-dropdown-{{ $participant->id }}" offset="-10">
                                 <flux:button
                                     variant="ghost"
                                     size="sm"
@@ -150,7 +150,7 @@
                             />
                             
                             @if($participant->has_checked_in)
-                                <flux:tooltip content="{{ __('Checked In') }}">
+                                <flux:tooltip wire:key="participant-checked-in-tooltip-{{ $participant->id }}" content="{{ __('Checked In') }}">
                                     <flux:icon.check-badge class="size-4 text-green-500" />
                                 </flux:tooltip>
                             @endif

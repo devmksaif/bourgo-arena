@@ -53,7 +53,7 @@
                     <td class="px-4 py-3 text-right">
                         <x-ui.dashboard.row-actions>
                             <div x-on:click.stop>
-                                <flux:dropdown>
+                                <flux:dropdown wire:key="member-dropdown-{{ $member->id }}">
                                     <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" />
                                     <flux:menu>
                                         <flux:menu.item icon="eye" wire:click="$dispatch('open-member-detail-panel', { memberId: {{ $member->id }} })">

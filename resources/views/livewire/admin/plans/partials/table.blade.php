@@ -56,7 +56,7 @@
                         </div>
                     </div>
 
-                    <flux:dropdown position="bottom" align="end">
+                    <flux:dropdown wire:key="plan-dropdown-{{ $plan->id }}" position="bottom" align="end">
                         <flux:button
                             variant="ghost"
                             size="sm"
@@ -135,7 +135,7 @@
 
                 {{-- Confirmation Modals --}}
                 @if (!$plan->is_archived)
-                    <flux:modal name="confirm-archive-{{ $plan->id }}" class="w-full max-w-sm">
+                    <flux:modal wire:key="plan-archive-modal-{{ $plan->id }}" name="confirm-archive-{{ $plan->id }}" class="w-full max-w-sm">
                         <flux:heading>{{ __('Archive Plan') }}</flux:heading>
                         <flux:text>{{ __('Are you sure you want to archive this plan?') }}</flux:text>
                         <div class="flex justify-end gap-2 mt-6">
@@ -144,7 +144,7 @@
                         </div>
                     </flux:modal>
                 @else
-                    <flux:modal name="confirm-reactivate-{{ $plan->id }}" class="w-full max-w-sm">
+                    <flux:modal wire:key="plan-reactivate-modal-{{ $plan->id }}" name="confirm-reactivate-{{ $plan->id }}" class="w-full max-w-sm">
                         <flux:heading>{{ __('Reactivate Plan') }}</flux:heading>
                         <flux:text>{{ __('Are you sure you want to reactivate this plan?') }}</flux:text>
                         <div class="flex justify-end gap-2 mt-6">
@@ -153,7 +153,7 @@
                         </div>
                     </flux:modal>
                 @endif
-                <flux:modal name="confirm-delete-{{ $plan->id }}" class="w-full max-w-sm">
+                <flux:modal wire:key="plan-delete-modal-{{ $plan->id }}" name="confirm-delete-{{ $plan->id }}" class="w-full max-w-sm">
                     <flux:heading>{{ __('Delete Plan') }}</flux:heading>
                     <flux:text variant="danger">{{ __('Deleting a plan is permanent. Are you absolutely sure?') }}</flux:text>
                     <div class="flex justify-end gap-2 mt-6">

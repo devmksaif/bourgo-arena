@@ -79,7 +79,7 @@
                         </td>
                         <td class="px-4 py-4 text-right">
                             <x-ui.dashboard.row-actions>
-                                <flux:dropdown position="bottom" align="end">
+                                <flux:dropdown wire:key="activity-slot-dropdown-{{ $slot->id }}" position="bottom" align="end">
                                     <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" class="!px-2" />
                                     <flux:menu>
                                         <flux:menu.item icon="pencil-square" wire:click="openEditSlotModal({{ $slot->id }})">

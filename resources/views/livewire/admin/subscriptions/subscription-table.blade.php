@@ -107,7 +107,7 @@
                         <td class="px-4 py-3 text-zinc-600 dark:text-zinc-300">{{ $subscription->ends_at?->toDateString() }}</td>
                         <td class="px-4 py-3 text-right">
                             <x-ui.dashboard.row-actions>
-                                <flux:dropdown position="bottom" align="end">
+                                <flux:dropdown wire:key="subscription-dropdown-{{ $subscription->id }}" position="bottom" align="end">
                                     <flux:button variant="ghost" icon="ellipsis-horizontal" aria-label="{{ __('Open subscription actions for :name', ['name' => $subscription->member->name]) }}" />
 
                                     <flux:menu>

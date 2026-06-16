@@ -140,7 +140,7 @@
                             </td>
                             <td class="px-4 py-4 align-top text-right">
                                 <x-ui.dashboard.row-actions>
-                                    <flux:dropdown position="bottom" align="end">
+                                    <flux:dropdown wire:key="payment-audit-dropdown-{{ $log->id }}" position="bottom" align="end">
                                         <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" />
                                         <flux:menu>
                                             <flux:menu.item icon="eye" wire:click="openDetail({{ $log->id }})">
@@ -248,7 +248,7 @@
                             </td>
                             <td class="px-4 py-4 align-top text-right">
                                 <x-ui.dashboard.row-actions>
-                                    <flux:dropdown position="bottom" align="end">
+                                    <flux:dropdown wire:key="loyalty-payment-dropdown-{{ $payment->id }}" position="bottom" align="end">
                                         <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" />
                                         <flux:menu>
                                             <flux:menu.item icon="eye" wire:click="openLoyaltyDetail({{ $payment->id }})">

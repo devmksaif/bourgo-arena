@@ -155,7 +155,7 @@
                         </td>
                         <td class="px-4 py-4 align-top text-right">
                             <x-ui.dashboard.row-actions wire:key="reservation-actions-{{ $reservation->id }}">
-                                <flux:dropdown position="bottom" align="end">
+                                <flux:dropdown wire:key="reservation-dropdown-{{ $reservation->id }}" position="bottom" align="end">
                                     <flux:button type="button" variant="ghost" icon="ellipsis-horizontal" />
 
                                     <flux:menu>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+    <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
@@ -11,7 +11,7 @@
         'min-h-screen bg-white dark:bg-zinc-800 overflow-x-hidden',
         'h-dvh overflow-hidden' => $isLockedDashboardPage,
     ])>
-        <flux:sidebar sticky collapsible class="transition-all duration-300 ease-in-out border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 overflow-x-hidden">
+        <flux:sidebar wire:key="app-sidebar" sticky collapsible class="transition-all duration-300 ease-in-out border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 overflow-x-hidden">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse />
@@ -22,9 +22,7 @@
                 <button
                     type="button"
                     x-data
-                    x-on:click="$dispatch('livewire:dispatch', { name: 'openPalette', component: 'shared.global-search' }); $wire.$dispatch('openPalette')"
-                    @click.window.stop
-                    onclick="window.dispatchEvent(new CustomEvent('open-global-search'))"
+                    x-on:click="$dispatch('open-global-search')"
                     class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 in-data-flux-sidebar-collapsed-desktop:w-10 in-data-flux-sidebar-collapsed-desktop:justify-center in-data-flux-sidebar-collapsed-desktop:overflow-hidden"
                     id="sidebar-search-trigger"
                 >
@@ -111,7 +109,7 @@
 
             <flux:spacer />
 
-            <flux:dropdown position="top" align="end">
+            <flux:dropdown position="top" align="end" wire:key="mobile-header-user-dropdown">
                 <flux:profile
                     :initials="auth()->user()->initials()"
                     icon-trailing="chevron-down"

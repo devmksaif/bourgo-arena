@@ -153,7 +153,7 @@
                         </div>
                         
                         <div class="absolute top-2 right-2">
-                            <flux:dropdown position="bottom" align="end">
+                            <flux:dropdown wire:key="activity-dropdown-{{ $activity->id }}" position="bottom" align="end">
                                 <flux:button
                                     variant="ghost"
                                     size="sm"

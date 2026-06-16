@@ -1,6 +1,6 @@
 <div>
     <flux:modal name="cancel-activity-session-modal" class="max-w-sm w-full">
-        <div wire:ignore.self class="space-y-6 p-2">
+        <div class="space-y-6 p-2">
             <div class="flex flex-col items-center text-center">
                 <div class="mb-4 flex size-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
                     <flux:icon name="x-circle" variant="outline" class="size-6" />
@@ -17,7 +17,7 @@
     </flux:modal>
 
     <flux:modal name="delete-cancelled-activity-session-modal" class="max-w-sm w-full">
-        <div wire:ignore.self class="space-y-6 p-2">
+        <div class="space-y-6 p-2">
             <div class="flex flex-col items-center text-center">
                 <div class="mb-4 flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
                     <flux:icon name="trash" variant="outline" class="size-6" />

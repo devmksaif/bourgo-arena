@@ -135,7 +135,7 @@
                         </div>
                         
                         <div class="absolute top-2 right-2">
-                            <flux:dropdown align="end">
+                            <flux:dropdown wire:key="service-dropdown-{{ $service->id }}" align="end">
                                 <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" class="!px-2 text-white hover:bg-white/20" />
                                 <flux:menu>
                                     <flux:menu.item icon="eye" wire:click="openViewFlyout({{ $service->id }})">{{ __('View Details') }}</flux:menu.item>
@@ -230,7 +230,7 @@
     @include('livewire.admin.shared.partials.confirm-image-delete-modal')
 
     @foreach ($this->services as $service)
-        <flux:modal name="confirm-archive-{{ $service->id }}" class="w-full max-w-sm">
+        <flux:modal wire:key="service-archive-modal-{{ $service->id }}" name="confirm-archive-{{ $service->id }}" class="w-full max-w-sm">
             <flux:heading>{{ __('Archive Service') }}</flux:heading>
             <flux:text>{{ __('Are you sure you want to archive this service? This will hide it from active listings.') }}</flux:text>
             <div class="flex justify-end gap-2 mt-6">
@@ -239,7 +239,7 @@
             </div>
         </flux:modal>
 
-        <flux:modal name="confirm-delete-{{ $service->id }}" class="w-full max-w-sm">
+        <flux:modal wire:key="service-delete-modal-{{ $service->id }}" name="confirm-delete-{{ $service->id }}" class="w-full max-w-sm">
             <flux:heading>{{ __('Delete Service') }}</flux:heading>
             <flux:text variant="danger">{{ __('Are you sure you want to permanently delete this service? This action cannot be undone.') }}</flux:text>
             <div class="flex justify-end gap-2 mt-6">

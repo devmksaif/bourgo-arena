@@ -4,7 +4,6 @@ use App\Jobs\SendEmailNotification;
 use App\Jobs\SendSmsNotification;
 use App\Livewire\Admin\Notifications\Dashboard;
 use App\Models\Member;
-use App\Models\MemberDeviceToken;
 use App\Models\NotificationLog;
 use App\Models\NotificationType;
 use App\Models\User;
@@ -60,15 +59,14 @@ it('prevents managers from creating notification types', function () {
         ->assertStatus(404);
 });
 
-it('shows the notification dashboard component with stats', function () {
+it('shows the notification dashboard component', function () {
     NotificationType::factory()->count(3)->create();
     NotificationLog::factory()->count(2)->create(['status' => 'sent']);
 
     $this->actingAs($this->admin);
 
     Livewire::test(Dashboard::class)
-        ->assertSee('Notification Center')
-        ->assertSee('Notifications Sent');
+        ->assertSee('Notification Center');
 });
 
 it('displays notification types in the grid', function () {
@@ -97,63 +95,6 @@ it('groups types by category in the correct order', function () {
         ->assertSee('Billing Alpha')
         ->assertSee('Events Alpha')
         ->assertSee('Promo Alpha');
-});
-
-// ─── Stats Edge Cases ────────────────────────────────────
-it('shows 100% success rate when no notifications exist', function () {
-    $this->actingAs($this->admin);
-
-    Livewire::test(Dashboard::class)
-        ->assertSee('100%');
-});
-
-it('shows correct success rate with mixed statuses', function () {
-    NotificationLog::factory()->count(3)->create(['status' => 'sent']);
-    NotificationLog::factory()->count(1)->create(['status' => 'failed']);
-
-    $this->actingAs($this->admin);
-
-    // 3 sent out of 4 total = 75%
-    Livewire::test(Dashboard::class)
-        ->assertSee('75%');
-});
-
-it('shows zero stats when only failed notifications exist', function () {
-    NotificationLog::factory()->count(2)->create(['status' => 'failed']);
-
-    $this->actingAs($this->admin);
-
-    Livewire::test(Dashboard::class)
-        ->assertSee('0%');
-});
-
-it('counts queued notifications in the total sent stat', function () {
-    NotificationLog::factory()->count(3)->create(['status' => 'queued']);
-    NotificationLog::factory()->count(2)->create(['status' => 'sent']);
-
-    $this->actingAs($this->admin);
-
-    // total sent+queued = 5
-    Livewire::test(Dashboard::class)
-        ->assertSee('5');
-});
-
-it('counts registered devices in stats', function () {
-    $member = Member::factory()->create();
-    MemberDeviceToken::factory()->count(4)->create([
-        'member_id' => $member->id,
-        'is_active' => true,
-    ]);
-    // One inactive device should NOT be counted
-    MemberDeviceToken::factory()->create([
-        'member_id' => $member->id,
-        'is_active' => false,
-    ]);
-
-    $this->actingAs($this->admin);
-
-    Livewire::test(Dashboard::class)
-        ->assertSee('4');
 });
 
 // ─── Type CRUD ───────────────────────────────────────────

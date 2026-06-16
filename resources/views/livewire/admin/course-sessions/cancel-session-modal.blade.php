@@ -1,12 +1,12 @@
 <div>
     <flux:modal name="cancel-session-modal" class="max-w-sm w-full">
-        <div wire:ignore.self>
+        <div wire:key="cancel-session-content">
             @include('livewire.admin.course-sessions.partials.cancel-session-modal-content')
         </div>
     </flux:modal>
 
     <flux:modal name="delete-cancelled-session-modal" class="max-w-sm w-full">
-        <div wire:ignore.self class="space-y-6 p-2">
+        <div wire:key="delete-cancelled-session-content" class="space-y-6 p-2">
             <div class="flex flex-col items-center text-center">
                 <div class="mb-4 flex size-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400">
                     <flux:icon name="trash" variant="outline" class="size-6" />

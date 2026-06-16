@@ -163,7 +163,7 @@
                 <flux:button variant="ghost" class="flex-1">{{ __('Close') }}</flux:button>
             </flux:modal.close>
                 <flux:button variant="primary" icon="users" href="{{ route('admin.events.participants', $eventToView->id) }}" class="flex-1">{{ __('Manage Participants') }}</flux:button>
-                <flux:dropdown>
+                <flux:dropdown wire:key="event-view-modal-dropdown">
                     <flux:button variant="ghost" icon="ellipsis-horizontal" class="!px-2" />
                     <flux:menu>
                         <flux:menu.item icon="pencil-square" wire:click="edit({{ $eventToView->id }})">{{ __('Edit Event') }}</flux:menu.item>

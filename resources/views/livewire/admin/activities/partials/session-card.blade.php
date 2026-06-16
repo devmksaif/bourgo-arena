@@ -73,7 +73,7 @@
     </button>
 
     <div class="absolute right-1 top-1 z-30 opacity-0 transition-opacity group-hover:opacity-100" x-on:click.stop>
-        <flux:dropdown wire:ignore.self wire:key="session-dropdown-{{ $session->id }}-{{ $date->format('Y-m-d') }}" position="bottom-end" align="end">
+        <flux:dropdown wire:key="session-dropdown-{{ $session->id }}-{{ $date->format('Y-m-d') }}" position="bottom-end" align="end">
             <flux:button type="button" variant="ghost" icon="ellipsis-horizontal" size="sm" class="!size-7 !p-0" />
             <flux:menu>
                 <flux:menu.item icon="eye" wire:click="openSessionDetails({{ $session->id }}, '{{ $date->format('Y-m-d') }}')">

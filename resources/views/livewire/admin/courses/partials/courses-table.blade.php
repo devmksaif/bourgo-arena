@@ -104,7 +104,7 @@
                         </div>
                         
                         <div class="absolute top-2 right-2">
-                            <flux:dropdown align="end">
+                            <flux:dropdown wire:key="course-dropdown-{{ $course->id }}" align="end">
                                 <flux:button variant="ghost" size="sm" icon="ellipsis-horizontal" class="!px-2 text-white hover:bg-white/20" />
                                 <flux:menu>
                                     <flux:menu.item icon="eye" wire:click="openViewFlyout({{ $course->id }})">{{ __('View Details') }}</flux:menu.item>
@@ -177,7 +177,7 @@
                     </div>
 
                     {{-- Confirmation Modals --}}
-                    <flux:modal name="confirm-archive-{{ $course->id }}" class="w-full max-w-sm">
+                    <flux:modal wire:key="course-archive-modal-{{ $course->id }}" name="confirm-archive-{{ $course->id }}" class="w-full max-w-sm">
                         <flux:heading>{{ __('Archive Course') }}</flux:heading>
                         <flux:text>{{ __('Are you sure you want to archive this course template? This will hide it from active selections.') }}</flux:text>
                         <div class="flex justify-end gap-2 mt-6">
@@ -186,7 +186,7 @@
                         </div>
                     </flux:modal>
 
-                    <flux:modal name="confirm-delete-{{ $course->id }}" class="w-full max-w-sm">
+                    <flux:modal wire:key="course-delete-modal-{{ $course->id }}" name="confirm-delete-{{ $course->id }}" class="w-full max-w-sm">
                         <flux:heading>{{ __('Delete Course') }}</flux:heading>
                         <flux:text variant="danger">{{ __('Are you sure you want to permanently delete this course template? This action cannot be undone.') }}</flux:text>
                         <div class="flex justify-end gap-2 mt-6">
