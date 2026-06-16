@@ -7,6 +7,8 @@ use App\Models\LoyaltyAuditLog;
 use App\Models\Payment;
 use App\Models\PaymentTransaction;
 use App\Models\Subscription;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -24,6 +26,8 @@ class AuditLogs extends Component
     public bool $showExportConfirmModal = false;
 
     public string $exportFormat = 'csv';
+
+    public array $exportTypes = [];
 
     public bool $isDetailOpen = false;
 
@@ -48,6 +52,7 @@ class AuditLogs extends Component
     public function openExportConfirmModal(string $format = 'csv'): void
     {
         $this->exportFormat = $format;
+        $this->exportTypes = [$this->activeTab];
         $this->showExportConfirmModal = true;
     }
 
@@ -122,41 +127,18 @@ class AuditLogs extends Component
             ->first();
     }
 
-    public function exportPayload(int $id): StreamedResponse
+    public function confirmExport(): ?StreamedResponse
     {
-        $transaction = PaymentTransaction::findOrFail($id);
+        $this->exportTypes = array_values(array_intersect($this->exportTypes, array_keys($this->getExportTypeOptions())));
 
-        $payload = [
-            'transaction_id' => $transaction->transaction_id,
-            'payment_gateway' => $transaction->payment_gateway,
-            'amount' => (float) $transaction->amount,
-            'transaction_status' => $transaction->transaction_status,
-            'external_gateway_reference' => $transaction->external_gateway_reference,
-            'request_payload' => $transaction->request_payload,
-            'response_payload' => $transaction->response_payload,
-            'ip_address' => $transaction->ip_address,
-            'user_agent' => $transaction->user_agent,
-            'created_at' => $transaction->created_at?->toIso8601String(),
-        ];
+        if ($this->exportTypes === []) {
+            $this->dispatch('toast', message: __('Please select at least one payment type to export.'), type: 'error');
 
-        $json = json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            return null;
+        }
 
-        return response()->streamDownload(
-            function () use ($json): void {
-                echo $json;
-            },
-            "payload-{$transaction->transaction_id}.json",
-            ['Content-Type' => 'application/json']
-        );
-    }
-
-    public function confirmExport()
-    {
         if ($this->exportFormat === 'pdf') {
-            $this->dispatch('toast', message: __('PDF export is not implemented yet.'), type: 'info');
-            $this->closeExportConfirmModal();
-
-            return;
+            return $this->exportPdf();
         }
 
         return $this->exportCsv();
@@ -165,19 +147,17 @@ class AuditLogs extends Component
     private function exportCsv(): StreamedResponse
     {
         $filename = 'payment-audit-'.now()->format('YmdHis').'.csv';
+        $types = $this->exportTypes;
+        $singleType = count($types) === 1 ? $types[0] : null;
 
-        if ($this->activeTab === 'loyalty') {
-            $rows = Payment::query()
-                ->where('driver', 'loyalty')
-                ->whereIn('type', ['reservation', 'subscription'])
-                ->with(['member', 'reservation.activity', 'subscription.plan'])
-                ->orderByDesc('id')
-                ->get();
+        $this->closeExportConfirmModal();
 
-            $this->closeExportConfirmModal();
+        return response()->streamDownload(function () use ($types, $singleType): void {
+            $out = fopen('php://output', 'w');
 
-            return response()->streamDownload(function () use ($rows): void {
-                $out = fopen('php://output', 'w');
+            if ($singleType === 'loyalty') {
+                $rows = $this->loyaltyExportRows();
+
                 fputcsv($out, [__('member_name'), __('member_email'), __('type'), __('item'), __('amount_tnd'), __('status'), __('payment_reference'), __('created_at')]);
 
                 foreach ($rows as $row) {
@@ -192,34 +172,116 @@ class AuditLogs extends Component
                         $row->created_at?->toDateTimeString() ?? null,
                     ]);
                 }
+            } elseif (in_array($singleType, ['konnect', 'manual'], true)) {
+                $rows = $this->paymentTransactionExportRows($singleType);
 
-                fclose($out);
-            }, $filename, ['Content-Type' => 'text/csv']);
-        }
+                fputcsv($out, [__('transaction_id'), __('user_email'), __('amount'), __('gateway'), __('status'), __('created_at'), __('ip_address'), __('user_agent')]);
 
-        $rows = $this->basePaymentQuery()->with('user')->orderByDesc('id')->get();
+                foreach ($rows as $row) {
+                    fputcsv($out, [
+                        $row->transaction_id,
+                        $row->user?->email ?? null,
+                        (string) $row->amount,
+                        $row->payment_gateway,
+                        $row->transaction_status,
+                        $row->created_at?->toDateTimeString() ?? null,
+                        $row->ip_address,
+                        $row->user_agent,
+                    ]);
+                }
+            } else {
+                fputcsv($out, [__('section'), __('reference'), __('user_or_member'), __('amount'), __('gateway_or_type'), __('status'), __('created_at')]);
 
-        $this->closeExportConfirmModal();
+                foreach ($types as $type) {
+                    $label = $this->getExportTypeOptions()[$type];
 
-        return response()->streamDownload(function () use ($rows): void {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, [__('transaction_id'), __('user_email'), __('amount'), __('gateway'), __('status'), __('created_at'), __('ip_address'), __('user_agent')]);
-
-            foreach ($rows as $row) {
-                fputcsv($out, [
-                    $row->transaction_id,
-                    $row->user?->email ?? null,
-                    (string) $row->amount,
-                    $row->payment_gateway,
-                    $row->transaction_status,
-                    $row->created_at?->toDateTimeString() ?? null,
-                    $row->ip_address,
-                    $row->user_agent,
-                ]);
+                    if ($type === 'loyalty') {
+                        foreach ($this->loyaltyExportRows() as $row) {
+                            fputcsv($out, [
+                                $label,
+                                $row->payment_reference,
+                                $row->member?->name ?? $row->member?->email ?? '—',
+                                (string) $row->amount,
+                                $row->type,
+                                $row->status,
+                                $row->created_at?->toDateTimeString() ?? null,
+                            ]);
+                        }
+                    } else {
+                        foreach ($this->paymentTransactionExportRows($type) as $row) {
+                            fputcsv($out, [
+                                $label,
+                                $row->transaction_id,
+                                $row->user?->email ?? $row->user?->name ?? '—',
+                                (string) $row->amount,
+                                $row->payment_gateway,
+                                $row->transaction_status,
+                                $row->created_at?->toDateTimeString() ?? null,
+                            ]);
+                        }
+                    }
+                }
             }
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
+    private function exportPdf(): StreamedResponse
+    {
+        abort_unless(auth()->user()?->isAdmin() ?? false, 404);
+
+        $sections = [];
+
+        foreach ($this->exportTypes as $type) {
+            $sections[$type] = $type === 'loyalty'
+                ? $this->loyaltyExportRows()
+                : $this->paymentTransactionExportRows($type);
+        }
+
+        $pdf = Pdf::loadView('pdf.payment-audit', [
+            'sections' => $sections,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        $this->closeExportConfirmModal();
+
+        return response()->streamDownload(function () use ($pdf): void {
+            echo $pdf->output();
+        }, 'payment-audit-'.now()->format('YmdHis').'.pdf');
+    }
+
+    private function paymentTransactionExportRows(string $type): Collection
+    {
+        $gatewayKey = $type === 'manual' ? 'manual_admin' : 'konnect';
+
+        return PaymentTransaction::query()
+            ->where('payment_gateway', $gatewayKey)
+            ->with('user')
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    private function loyaltyExportRows(): Collection
+    {
+        return Payment::query()
+            ->where('driver', 'loyalty')
+            ->whereIn('type', ['reservation', 'subscription'])
+            ->with(['member', 'reservation.activity', 'subscription.plan'])
+            ->orderByDesc('id')
+            ->get();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getExportTypeOptions(): array
+    {
+        return [
+            'konnect' => __('Konnect Gateway'),
+            'manual' => __('Dashboard Confirmations'),
+            'loyalty' => __('Loyalty Points'),
+        ];
     }
 
     public function render()

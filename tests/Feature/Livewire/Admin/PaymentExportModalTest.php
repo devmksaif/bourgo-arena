@@ -34,6 +34,7 @@ it('renders the payments audit page in the dashboard shell', function () {
     Livewire::test(AuditLogs::class)
         ->assertSee('Payments Audit')
         ->assertSee('Export CSV')
+        ->assertSee('Export PDF')
         ->assertSee('User name or email')
         ->assertSee('Gateway')
         ->assertSee('Status')
@@ -50,8 +51,70 @@ it('opens and closes the audit export modal with livewire state', function () {
     Livewire::test(AuditLogs::class)
         ->call('openExportConfirmModal')
         ->assertSet('showExportConfirmModal', true)
+        ->assertSet('exportFormat', 'csv')
+        ->assertSet('exportTypes', ['konnect'])
         ->assertSee('Confirm export')
         ->assertSee('Start export')
         ->call('closeExportConfirmModal')
         ->assertSet('showExportConfirmModal', false);
+});
+
+it('initializes export types from the active tab', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(AuditLogs::class)
+        ->set('activeTab', 'loyalty')
+        ->call('openExportConfirmModal', 'pdf')
+        ->assertSet('exportFormat', 'pdf')
+        ->assertSet('exportTypes', ['loyalty']);
+});
+
+it('exports csv and pdf based on selected payment types', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+    app(PaymentAuditService::class)->logStandalone([
+        'transaction_id' => 'txn_konnect_001',
+        'user_id' => $admin->id,
+        'amount' => 10.000,
+        'payment_gateway' => 'konnect',
+        'transaction_status' => 'success',
+    ]);
+
+    Payment::factory()->create([
+        'driver' => 'loyalty',
+        'type' => 'reservation',
+        'amount' => 5.000,
+        'status' => 'paid',
+    ]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(AuditLogs::class)
+        ->call('openExportConfirmModal', 'csv')
+        ->set('exportTypes', ['konnect'])
+        ->call('confirmExport')
+        ->assertSet('showExportConfirmModal', false)
+        ->assertFileDownloaded();
+
+    Livewire::test(AuditLogs::class)
+        ->call('openExportConfirmModal', 'pdf')
+        ->set('exportTypes', ['konnect', 'loyalty'])
+        ->call('confirmExport')
+        ->assertSet('showExportConfirmModal', false)
+        ->assertFileDownloaded();
+});
+
+it('shows a validation toast when no payment types are selected', function () {
+    $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+    $this->actingAs($admin);
+
+    Livewire::test(AuditLogs::class)
+        ->call('openExportConfirmModal', 'csv')
+        ->set('exportTypes', [])
+        ->call('confirmExport')
+        ->assertDispatched('toast', message: __('Please select at least one payment type to export.'), type: 'error')
+        ->assertSet('showExportConfirmModal', true);
 });

@@ -146,10 +146,6 @@
                                             <flux:menu.item icon="eye" wire:click="openDetail({{ $log->id }})">
                                                 {{ __('View Details') }}
                                             </flux:menu.item>
-                                            <flux:menu.separator />
-                                            <flux:menu.item icon="arrow-down-tray" wire:click="exportPayload({{ $log->id }})">
-                                                {{ __('Export Payloads') }}
-                                            </flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
                                 </x-ui.dashboard.row-actions>
@@ -278,13 +274,36 @@
     <x-ui.confirm-modal
         wire:model.self="showExportConfirmModal"
         :title="__('Confirm export')"
-        :description="$exportFormat === 'pdf'
-            ? __('This will generate a PDF report of the current audit trail.')
-            : __('This will generate a CSV report of the current audit trail.')"
         cancel-action="closeExportConfirmModal"
         confirm-action="confirmExport"
         :confirm-text="__('Start export')"
         confirm-icon="arrow-down-tray"
         loading-target="confirmExport"
-    />
+    >
+        <div class="space-y-4">
+            <flux:text variant="subtle">
+                {{ $exportFormat === 'pdf'
+                    ? __('This will generate a PDF report of the selected payment types.')
+                    : __('This will generate a CSV report of the selected payment types.') }}
+            </flux:text>
+
+            <div>
+                <flux:label>{{ __('Payment types to include') }}</flux:label>
+                <div class="mt-2 space-y-2">
+                    <label class="flex items-center gap-2">
+                        <flux:checkbox wire:model="exportTypes" value="konnect" />
+                        <span class="text-sm">{{ __('Konnect Gateway') }}</span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <flux:checkbox wire:model="exportTypes" value="manual" />
+                        <span class="text-sm">{{ __('Dashboard Confirmations') }}</span>
+                    </label>
+                    <label class="flex items-center gap-2">
+                        <flux:checkbox wire:model="exportTypes" value="loyalty" />
+                        <span class="text-sm">{{ __('Loyalty Points') }}</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </x-ui.confirm-modal>
 </x-ui.dashboard.page-wrapper>
