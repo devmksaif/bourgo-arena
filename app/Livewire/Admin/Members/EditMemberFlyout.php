@@ -111,7 +111,7 @@ class EditMemberFlyout extends Component
             'dateOfBirth' => [
                 'required',
                 'date',
-                $this->member->isChild() ? 'before:today' : 'before_or_equal:'.now()->subYears(16)->toDateString(),
+                $this->member->isChild() ? 'before_or_equal:'.now()->subYears(6)->toDateString() : 'before_or_equal:'.now()->subYears(16)->toDateString(),
             ],
             'gender' => ['required', Rule::in(['male', 'female'])],
             'emergencyContact' => ['required', 'string', 'max:255'],

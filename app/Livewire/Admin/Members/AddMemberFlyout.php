@@ -179,7 +179,7 @@ class AddMemberFlyout extends Component
             'emergencyContact' => ['required', 'string', 'max:255'],
             'isFamilyAccount' => ['boolean'],
             'children.*.name' => [Rule::requiredIf($this->isFamilyAccount), 'string', 'max:255'],
-            'children.*.date_of_birth' => [Rule::requiredIf($this->isFamilyAccount), 'date', 'before:today'],
+            'children.*.date_of_birth' => [Rule::requiredIf($this->isFamilyAccount), 'date', 'before_or_equal:'.now()->subYears(6)->toDateString()],
             'children.*.gender' => [Rule::requiredIf($this->isFamilyAccount), Rule::in(['male', 'female'])],
         ];
     }
@@ -193,6 +193,7 @@ class AddMemberFlyout extends Component
             'dateOfBirth.before_or_equal' => __('Member must be at least 16 years old.'),
             'children.*.name.required' => __('Child name is required.'),
             'children.*.date_of_birth.required' => __('Child date of birth is required.'),
+            'children.*.date_of_birth.before_or_equal' => __('Child must be at least 6 years old.'),
         ];
     }
 

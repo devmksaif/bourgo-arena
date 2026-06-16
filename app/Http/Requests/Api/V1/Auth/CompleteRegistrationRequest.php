@@ -27,7 +27,7 @@ class CompleteRegistrationRequest extends BaseFormRequest
             'children' => ['sometimes', 'array'],
             'children.*.first_name' => ['required_with:children', 'string', 'max:255'],
             'children.*.last_name' => ['required_with:children', 'string', 'max:255'],
-            'children.*.birth_date' => ['required_with:children', 'date', 'before:today'],
+            'children.*.birth_date' => ['required_with:children', 'date', 'before_or_equal:'.now()->subYears(6)->toDateString()],
             'children.*.gender' => ['required_with:children', 'string', 'in:male,female'],
         ];
     }

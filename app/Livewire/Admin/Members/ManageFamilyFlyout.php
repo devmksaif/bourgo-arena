@@ -79,11 +79,12 @@ class ManageFamilyFlyout extends Component
             $validated = $this->validate([
                 'children.*.id' => ['nullable', 'integer'],
                 'children.*.name' => ['required', 'string', 'max:255'],
-                'children.*.date_of_birth' => ['required', 'date', 'before:today'],
+                'children.*.date_of_birth' => ['required', 'date', 'before_or_equal:'.now()->subYears(6)->toDateString()],
                 'children.*.gender' => ['required', 'in:male,female'],
             ], [
                 'children.*.name.required' => __('Child name is required.'),
                 'children.*.date_of_birth.required' => __('Child date of birth is required.'),
+                'children.*.date_of_birth.before_or_equal' => __('Child must be at least 6 years old.'),
             ]);
 
             DB::transaction(function () use ($validated): void {

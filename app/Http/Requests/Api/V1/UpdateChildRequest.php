@@ -25,7 +25,7 @@ class UpdateChildRequest extends FormRequest
         return [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
-            'birth_date' => ['required', 'date', 'before:today'],
+            'birth_date' => ['required', 'date', 'before_or_equal:'.now()->subYears(6)->toDateString()],
             'gender' => ['required', 'in:male,female'],
         ];
     }

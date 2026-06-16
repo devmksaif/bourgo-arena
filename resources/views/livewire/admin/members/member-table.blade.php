@@ -56,7 +56,7 @@
             <div class="w-56" style="min-width:160px">
                 <flux:field>
                     <flux:label>{{ __('Has active subscription') }}</flux:label>
-                    <flux:select wire:model.live="hasActiveSubscription">
+                    <flux:select wire:model.live="hasValidSubscription">
                         <option value="all">{{ __('All') }}</option>
                         <option value="with">{{ __('With active subscription') }}</option>
                         <option value="without">{{ __('Without active subscription') }}</option>

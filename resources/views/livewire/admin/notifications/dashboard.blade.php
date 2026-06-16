@@ -4,8 +4,6 @@
         :subtitle="__('Manage notification types and send messages to members.')"
     />
 
-    {{-- Stats Cards --}}
-    @include('livewire.admin.notifications.partials.stats-cards')
 
     {{-- Notification Types --}}
     @if(auth()->user()->isStaff())
