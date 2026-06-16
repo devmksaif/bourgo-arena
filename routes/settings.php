@@ -15,7 +15,7 @@ Route::middleware(['auth', 'role:admin,manager'])->group(function () {
 
 Route::middleware(['auth', 'verified', 'role:admin,manager'])->group(function () {
     Route::livewire('settings/appearance', Appearance::class)->name('appearance.edit');
-    Route::livewire('settings/language', Language::class)->name('language.edit');
+    Route::get('settings/language', Language::class)->name('language.edit');
 
     Route::livewire('settings/security', Security::class)
         ->middleware(

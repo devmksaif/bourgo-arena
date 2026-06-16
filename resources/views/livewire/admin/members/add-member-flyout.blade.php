@@ -68,12 +68,24 @@
                                 </div>
 
                                 <div class="grid gap-4 sm:grid-cols-2">
-                                    <flux:input wire:model="children.{{ $index }}.name" label="{{ __('Name') }}" required class="sm:col-span-2" />
-                                    <flux:input wire:model="children.{{ $index }}.date_of_birth" label="{{ __('Date of Birth') }}" type="date" required />
-                                    <flux:select wire:model="children.{{ $index }}.gender" label="{{ __('Gender') }}" required>
-                                        <flux:select.option value="male">{{ __('Male') }}</flux:select.option>
-                                        <flux:select.option value="female">{{ __('Female') }}</flux:select.option>
-                                    </flux:select>
+                                    <flux:field class="sm:col-span-2">
+                                        <flux:label>{{ __('Name') }}</flux:label>
+                                        <flux:input wire:model="children.{{ $index }}.name" required />
+                                        <div class="min-h-[20px]"><flux:error name="children.{{ $index }}.name" /></div>
+                                    </flux:field>
+                                    <flux:field>
+                                        <flux:label>{{ __('Date of Birth') }}</flux:label>
+                                        <flux:input wire:model="children.{{ $index }}.date_of_birth" type="date" required />
+                                        <div class="min-h-[20px]"><flux:error name="children.{{ $index }}.date_of_birth" /></div>
+                                    </flux:field>
+                                    <flux:field>
+                                        <flux:label>{{ __('Gender') }}</flux:label>
+                                        <flux:select wire:model="children.{{ $index }}.gender" required>
+                                            <flux:select.option value="male">{{ __('Male') }}</flux:select.option>
+                                            <flux:select.option value="female">{{ __('Female') }}</flux:select.option>
+                                        </flux:select>
+                                        <div class="min-h-[20px]"><flux:error name="children.{{ $index }}.gender" /></div>
+                                    </flux:field>
                                 </div>
                             </div>
                         @endforeach

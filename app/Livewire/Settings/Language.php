@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Settings;
 
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -10,22 +11,21 @@ class Language extends Component
 {
     public string $locale = 'en';
 
-    public function mount()
+    public function mount(): void
     {
         $this->locale = session('locale', config('app.locale'));
     }
 
-    public function save()
+    public function save(): void
     {
-        $supportedLocales = ['en', 'fr'];
+        $this->validate([
+            'locale' => ['required', Rule::in(['en', 'fr'])],
+        ]);
 
-        if (in_array($this->locale, $supportedLocales)) {
-            session(['locale' => $this->locale]);
-            app()->setLocale($this->locale);
-            $this->dispatch('toast', message: __('Language updated successfully.'), type: 'success');
+        session(['locale' => $this->locale]);
+        app()->setLocale($this->locale);
 
-            return redirect()->route('language.edit');
-        }
+        $this->dispatch('toast', message: __('Language updated successfully.'), type: 'success');
     }
 
     public function render()
