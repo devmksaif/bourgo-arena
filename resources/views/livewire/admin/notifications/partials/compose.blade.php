@@ -140,7 +140,6 @@
                 <flux:label>{{ __('Message Body') }}</flux:label>
                 <flux:textarea wire:model="composeBody" :placeholder="__('Write your message...')" rows="5" required />
                 <div class="min-h-[20px]"><flux:error name="composeBody" /></div>
-                <p class="text-xs text-zinc-400">{{ __('You can use') }} <code class="rounded bg-zinc-100 px-1 dark:bg-zinc-800">@{{ name }}</code> {{ __('and') }} <code class="rounded bg-zinc-100 px-1 dark:bg-zinc-800">@{{ email }}</code> {{ __('as placeholders. For SMS, messages are truncated to 160 characters.') }}</p>
             </flux:field>
         </div>
 
