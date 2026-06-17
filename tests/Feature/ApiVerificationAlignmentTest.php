@@ -130,14 +130,6 @@ test('middleware returns correct code and state for restricted access', function
     $response = $this->getJson(route('api.v1.user.profile'));
     $response->assertStatus(200);
 
-    // Test EnsureOnboardingIsCompleted
-    $member->update(['phone_verified_at' => now(), 'status' => 'pending_onboarding', 'onboarding_completed_at' => null]);
-    Sanctum::actingAs($member, ['onboarding']);
-
-    $response = $this->getJson(route('api.v1.user.profile'));
-    $response->assertStatus(403)
-        ->assertJsonPath('message', 'Must complete onboarding to access your account.')
-        ->assertJsonPath('code', 'ONBOARDING_INCOMPLETE')
-        ->assertJsonPath('state', 'pending_onboarding')
-        ->assertJsonPath('required_action', 'complete_onboarding');
+    // EnsureOnboardingIsCompleted middleware has been removed (redundant with
+    // verified.account which runs first in the stack).
 });

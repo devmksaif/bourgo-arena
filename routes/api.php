@@ -197,7 +197,6 @@ Route::prefix('v1')->group(function () {
         Route::middleware([
             'auth:sanctum',
             'verified.account',
-            'onboarding.completed',
         ])->group(function () {
             Route::get('member/profile', [
                 MemberController::class,

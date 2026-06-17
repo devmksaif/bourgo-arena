@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsVerified;
-use App\Http\Middleware\EnsureOnboardingIsCompleted;
 use App\Models\Member;
 use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +15,6 @@ beforeEach(function () {
 test('initiate payment that requires 3ds preserves metadata and completes after webhook', function () {
     $this->withoutMiddleware([
         EnsureAccountIsVerified::class,
-        EnsureOnboardingIsCompleted::class,
     ]);
 
     Http::fake([

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsVerified;
-use App\Http\Middleware\EnsureOnboardingIsCompleted;
 use App\Models\ActivitySession;
 use App\Models\ApiReservation;
 use App\Models\Member;
@@ -16,7 +15,6 @@ beforeEach(function () {
 
     $this->withoutMiddleware([
         EnsureAccountIsVerified::class,
-        EnsureOnboardingIsCompleted::class,
     ]);
 
     $this->session = ActivitySession::factory()->create();
