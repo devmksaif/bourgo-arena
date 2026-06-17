@@ -56,7 +56,7 @@ class CourseSession extends Model
         return $this->belongsTo(Course::class);
     }
 
-    public static function hasOverlap(int $courseId, int $dayOfWeek, string $startTime, int $durationMinutes, ?int $excludeId = null): bool
+    public static function hasOverlap(int $courseId, int $dayOfWeek, string $startTime, int $durationMinutes, ?int $excludeId = null, ?string $startsAtDate = null, ?string $endsAtDate = null): bool
     {
         $newStart = Carbon::parse($startTime);
         $newEnd = $newStart->copy()->addMinutes($durationMinutes);
@@ -69,13 +69,23 @@ class CourseSession extends Model
             $query->where('id', '!=', $excludeId);
         }
 
+        if ($startsAtDate !== null) {
+            $query->where(function ($q) use ($startsAtDate) {
+                $q->whereNull('ends_at_date')
+                    ->orWhere('ends_at_date', '>=', $startsAtDate);
+            });
+        }
+
+        if ($endsAtDate !== null) {
+            $query->where('starts_at_date', '<=', $endsAtDate);
+        }
+
         $existingSessions = $query->get(['id', 'starts_at', 'duration_minutes']);
 
         foreach ($existingSessions as $session) {
             $existingStart = Carbon::parse($session->starts_at);
             $existingEnd = $existingStart->copy()->addMinutes($session->duration_minutes);
 
-            // Overlap condition: (StartA < EndB) AND (EndA > StartB)
             if ($newStart->lt($existingEnd) && $newEnd->gt($existingStart)) {
                 return true;
             }

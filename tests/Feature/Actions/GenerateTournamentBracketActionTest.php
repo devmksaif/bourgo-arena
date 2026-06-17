@@ -3,7 +3,7 @@
 use App\Actions\Events\GenerateTournamentBracketAction;
 use App\Models\Event;
 use App\Models\EventParticipant;
-use App\Models\User;
+use App\Models\Member;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -11,10 +11,9 @@ uses(RefreshDatabase::class);
 it('generates a bracket for exactly 4 participants', function () {
     $event = Event::factory()->create(['requires_check_in' => false]);
 
-    // Create 4 participants
     for ($i = 0; $i < 4; $i++) {
-        $user = User::factory()->create();
-        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user->id]);
+        $member = Member::factory()->create();
+        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member->id]);
     }
 
     $action = new GenerateTournamentBracketAction;
@@ -41,10 +40,9 @@ it('generates a bracket for exactly 4 participants', function () {
 it('generates a bracket for 3 participants and assigns 1 bye', function () {
     $event = Event::factory()->create(['requires_check_in' => false]);
 
-    // Create 3 participants
     for ($i = 0; $i < 3; $i++) {
-        $user = User::factory()->create();
-        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user->id]);
+        $member = Member::factory()->create();
+        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member->id]);
     }
 
     $action = new GenerateTournamentBracketAction;
@@ -76,8 +74,8 @@ it('deletes old matches when regenerating a bracket', function () {
     $event = Event::factory()->create(['requires_check_in' => false]);
 
     for ($i = 0; $i < 2; $i++) {
-        $user = User::factory()->create();
-        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user->id]);
+        $member = Member::factory()->create();
+        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member->id]);
     }
 
     $action = new GenerateTournamentBracketAction;

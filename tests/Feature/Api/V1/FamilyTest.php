@@ -18,7 +18,7 @@ beforeEach(function () {
         'onboarding_completed_at' => now(),
     ]);
     Sanctum::actingAs($this->member, ['*'], 'sanctum');
-    Storage::fake(config('filesystems.default'));
+    Storage::fake('public');
 });
 
 test('add child creates member with correct parent_id and avatar', function () {
@@ -38,7 +38,7 @@ test('add child creates member with correct parent_id and avatar', function () {
     $child = Member::find($childId);
 
     expect($child->avatar)->not->toBeNull();
-    Storage::disk(config('filesystems.default'))->assertExists($child->avatar);
+    Storage::disk('public')->assertExists($child->avatar);
 
     $this->assertDatabaseHas('members', [
         'parent_id' => $this->member->id,
@@ -95,7 +95,7 @@ test('update own child succeeds and uploads avatar', function () {
     $child->refresh();
     expect($child->date_of_birth?->toDateString())->toBe('2017-02-02');
     expect($child->avatar)->not->toBeNull();
-    Storage::disk(config('filesystems.default'))->assertExists($child->avatar);
+    Storage::disk('public')->assertExists($child->avatar);
 });
 
 test('delete another members child returns 403', function () {

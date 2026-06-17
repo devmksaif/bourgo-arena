@@ -3,6 +3,7 @@
 use App\Livewire\Admin\Events\EventParticipants;
 use App\Models\Event;
 use App\Models\EventParticipant;
+use App\Models\Member;
 use App\Models\Team;
 use App\Models\User;
 use App\UserRole;
@@ -26,11 +27,11 @@ it('filters participants by search query', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $event = Event::factory()->create();
 
-    $user1 = User::factory()->create(['name' => 'Alice Doe', 'email' => 'alice@example.com']);
-    $user2 = User::factory()->create(['name' => 'Bob Smith', 'email' => 'bob@example.com']);
+    $member1 = Member::factory()->create(['name' => 'Alice Doe', 'email' => 'alice@example.com']);
+    $member2 = Member::factory()->create(['name' => 'Bob Smith', 'email' => 'bob@example.com']);
 
-    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id]);
-    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id]);
+    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member1->id]);
+    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member2->id]);
 
     $this->actingAs($admin);
 
@@ -44,11 +45,11 @@ it('filters participants by status', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $event = Event::factory()->create();
 
-    $user1 = User::factory()->create(['name' => 'Registered User']);
-    $user2 = User::factory()->create(['name' => 'Canceled User']);
+    $member1 = Member::factory()->create(['name' => 'Registered User']);
+    $member2 = Member::factory()->create(['name' => 'Canceled User']);
 
-    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id, 'status' => 'registered']);
-    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id, 'status' => 'canceled']);
+    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member1->id, 'status' => 'registered']);
+    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member2->id, 'status' => 'canceled']);
 
     $this->actingAs($admin);
 
@@ -65,11 +66,11 @@ it('filters participants by team', function () {
     $team1 = Team::factory()->create(['name' => 'Team Alpha']);
     $team2 = Team::factory()->create(['name' => 'Team Beta']);
 
-    $user1 = User::factory()->create(['name' => 'Alpha Player']);
-    $user2 = User::factory()->create(['name' => 'Beta Player']);
+    $member1 = Member::factory()->create(['name' => 'Alpha Player']);
+    $member2 = Member::factory()->create(['name' => 'Beta Player']);
 
-    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user1->id, 'team_id' => $team1->id]);
-    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user2->id, 'team_id' => $team2->id]);
+    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member1->id, 'team_id' => $team1->id]);
+    EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member2->id, 'team_id' => $team2->id]);
 
     $this->actingAs($admin);
 

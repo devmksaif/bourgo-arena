@@ -73,7 +73,10 @@ class CreateActivitySessionForm extends Component
             (int) $this->activity_id,
             (int) $this->day_of_week,
             $this->starts_at,
-            (int) $this->duration_minutes
+            (int) $this->duration_minutes,
+            null,
+            $this->starts_at_date,
+            $this->ends_at_date ?: null
         )) {
             $this->addError('starts_at', __('Time conflict — another session overlaps this day and time.'));
 

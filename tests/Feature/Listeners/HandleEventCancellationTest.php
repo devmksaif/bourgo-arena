@@ -4,8 +4,8 @@ use App\Events\EventCanceled;
 use App\Listeners\HandleEventCancellation;
 use App\Models\Event;
 use App\Models\EventParticipant;
+use App\Models\Member;
 use App\Models\Payment;
-use App\Models\User;
 use App\Notifications\EventCanceledNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -17,10 +17,10 @@ it('updates participants to canceled and sends notifications', function () {
 
     $event = Event::factory()->create();
 
-    $user = User::factory()->create();
+    $member = Member::factory()->create();
     $participant = EventParticipant::factory()->create([
         'event_id' => $event->id,
-        'user_id' => $user->id,
+        'user_id' => $member->id,
         'status' => 'registered',
     ]);
 
@@ -29,11 +29,9 @@ it('updates participants to canceled and sends notifications', function () {
 
     $participant->refresh();
 
-    // Verify status was updated
     expect($participant->status)->toBe('canceled');
 
-    // Verify notification was sent to user
-    Notification::assertSentTo($user, EventCanceledNotification::class);
+    Notification::assertSentTo($member, EventCanceledNotification::class);
 });
 
 it('flags associated payments as pending_reconciliation', function () {

@@ -55,7 +55,7 @@ class ActivitySession extends Model
         return $this->belongsTo(Activity::class);
     }
 
-    public static function hasOverlap(int $activityId, int $dayOfWeek, string $startTime, int $durationMinutes, ?int $excludeId = null): bool
+    public static function hasOverlap(int $activityId, int $dayOfWeek, string $startTime, int $durationMinutes, ?int $excludeId = null, ?string $startsAtDate = null, ?string $endsAtDate = null): bool
     {
         $newStart = Carbon::parse($startTime);
         $newEnd = $newStart->copy()->addMinutes($durationMinutes);
@@ -66,6 +66,17 @@ class ActivitySession extends Model
 
         if ($excludeId) {
             $query->where('id', '!=', $excludeId);
+        }
+
+        if ($startsAtDate !== null) {
+            $query->where(function ($q) use ($startsAtDate) {
+                $q->whereNull('ends_at_date')
+                    ->orWhere('ends_at_date', '>=', $startsAtDate);
+            });
+        }
+
+        if ($endsAtDate !== null) {
+            $query->where('starts_at_date', '<=', $endsAtDate);
         }
 
         $existingSessions = $query->get(['id', 'starts_at', 'duration_minutes']);

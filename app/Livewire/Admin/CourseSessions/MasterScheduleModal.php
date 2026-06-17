@@ -60,13 +60,14 @@ class MasterScheduleModal extends Component
             return;
         }
 
-        // Check for overlaps (excluding the current session being edited)
         if (CourseSession::hasOverlap(
             (int) $this->session->course_id,
             (int) $this->sessionDayOfWeek,
             $this->sessionStartsAt,
             (int) $this->sessionDurationMinutes,
-            (int) $this->editingSessionId
+            (int) $this->editingSessionId,
+            $this->session->starts_at_date?->toDateString(),
+            $this->session->ends_at_date?->toDateString()
         )) {
             $this->addError('sessionStartsAt', __('This class already has another session scheduled during this time range on this day.'));
 

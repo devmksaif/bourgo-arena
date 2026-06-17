@@ -5,6 +5,7 @@ use App\Livewire\Admin\Events\EventBracketManager;
 use App\Models\Event;
 use App\Models\EventMatch;
 use App\Models\EventParticipant;
+use App\Models\Member;
 use App\Models\User;
 use App\UserRole;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -28,10 +29,9 @@ it('admin can generate a bracket', function () {
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $event = Event::factory()->create(['requires_check_in' => false]);
 
-    // Create 4 participants
     for ($i = 0; $i < 4; $i++) {
-        $user = User::factory()->create();
-        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $user->id]);
+        $member = Member::factory()->create();
+        EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => $member->id]);
     }
 
     $this->actingAs($admin);

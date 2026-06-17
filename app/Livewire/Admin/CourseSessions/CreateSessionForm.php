@@ -62,12 +62,14 @@ class CreateSessionForm extends Component
     {
         $this->validate();
 
-        // Check for overlaps
         if (CourseSession::hasOverlap(
             (int) $this->course_id,
             (int) $this->day_of_week,
             $this->starts_at,
-            (int) $this->duration_minutes
+            (int) $this->duration_minutes,
+            null,
+            $this->starts_at_date,
+            $this->ends_at_date ?: null
         )) {
             $this->addError('starts_at', __('This class already has a session scheduled during this time range on this day.'));
 

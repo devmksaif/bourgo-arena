@@ -4,7 +4,7 @@ use App\Actions\Events\AdvanceMatchWinnerAction;
 use App\Models\Event;
 use App\Models\EventMatch;
 use App\Models\EventParticipant;
-use App\Models\User;
+use App\Models\Member;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -12,8 +12,8 @@ uses(RefreshDatabase::class);
 it('advances a winner to the next match', function () {
     $event = Event::factory()->create();
 
-    $participant1 = EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
-    $participant2 = EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => User::factory()->create()->id]);
+    $participant1 = EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => Member::factory()->create()->id]);
+    $participant2 = EventParticipant::factory()->create(['event_id' => $event->id, 'user_id' => Member::factory()->create()->id]);
 
     $nextMatch = EventMatch::factory()->create([
         'event_id' => $event->id,

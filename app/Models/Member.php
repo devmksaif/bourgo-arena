@@ -96,7 +96,7 @@ class Member extends Authenticatable
                 return $this->avatar;
             }
 
-            return Storage::disk(config('filesystems.default'))->url($this->avatar);
+            return Storage::disk('public')->url($this->avatar);
         });
     }
 

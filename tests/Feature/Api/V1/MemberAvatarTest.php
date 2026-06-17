@@ -9,7 +9,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 beforeEach(function () {
-    Storage::fake(config('filesystems.default'));
+    Storage::fake('public');
 });
 
 test('member can upload a profile avatar', function () {
@@ -36,7 +36,7 @@ test('member can upload a profile avatar', function () {
     expect($member->avatar)->not->toBeNull()
         ->and($response->json('data.avatar_url'))->toContain('members/avatars');
 
-    Storage::disk(config('filesystems.default'))->assertExists($member->avatar);
+    Storage::disk('public')->assertExists($member->avatar);
 });
 
 test('member can remove a profile avatar', function () {
@@ -49,7 +49,7 @@ test('member can remove a profile avatar', function () {
         'avatar' => 'members/avatars/existing.jpg',
     ]);
 
-    Storage::disk(config('filesystems.default'))->put('members/avatars/existing.jpg', 'fake-image');
+    Storage::disk('public')->put('members/avatars/existing.jpg', 'fake-image');
 
     Sanctum::actingAs($member, ['*'], 'sanctum');
 
@@ -60,7 +60,7 @@ test('member can remove a profile avatar', function () {
     $member->refresh();
 
     expect($member->avatar)->toBeNull();
-    Storage::disk(config('filesystems.default'))->assertMissing('members/avatars/existing.jpg');
+    Storage::disk('public')->assertMissing('members/avatars/existing.jpg');
 });
 
 test('profile returns null avatar url when member has no avatar', function () {
@@ -90,7 +90,7 @@ test('replacing avatar deletes the previous stored file', function () {
         'avatar' => 'members/avatars/old.jpg',
     ]);
 
-    Storage::disk(config('filesystems.default'))->put('members/avatars/old.jpg', 'old-image');
+    Storage::disk('public')->put('members/avatars/old.jpg', 'old-image');
 
     Sanctum::actingAs($member, ['*'], 'sanctum');
 
@@ -98,9 +98,9 @@ test('replacing avatar deletes the previous stored file', function () {
         'avatar' => UploadedFile::fake()->image('new-avatar.jpg'),
     ], ['Accept' => 'application/json'])->assertSuccessful();
 
-    Storage::disk(config('filesystems.default'))->assertMissing('members/avatars/old.jpg');
+    Storage::disk('public')->assertMissing('members/avatars/old.jpg');
 
     $member->refresh();
 
-    Storage::disk(config('filesystems.default'))->assertExists($member->avatar);
+    Storage::disk('public')->assertExists($member->avatar);
 });

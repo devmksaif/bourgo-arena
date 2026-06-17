@@ -4,7 +4,7 @@ namespace Database\Factories\Dashboard\Events;
 
 use App\Models\Event;
 use App\Models\EventParticipant;
-use App\Models\User;
+use App\Models\Member;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +18,7 @@ class EventParticipantFactory extends Factory
     {
         return [
             'event_id' => Event::factory(),
-            'user_id' => User::factory(),
+            'user_id' => Member::factory(),
             'seed_number' => null,
             'has_checked_in' => false,
             'status' => 'approved',
@@ -76,10 +76,10 @@ class EventParticipantFactory extends Factory
         ]);
     }
 
-    public function forUser(User $user): static
+    public function forUser(Member $member): static
     {
         return $this->state(fn (): array => [
-            'user_id' => $user->id,
+            'user_id' => $member->id,
         ]);
     }
 }

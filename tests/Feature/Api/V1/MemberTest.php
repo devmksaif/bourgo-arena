@@ -46,7 +46,7 @@ test('authenticated returns correct field names', function () {
             ],
         ])
         ->assertJsonPath('data.birth_date', '1990-01-01')
-        ->assertJsonFragment(['avatar_url' => Storage::url('avatars/test.png')]);
+        ->assertJsonFragment(['avatar_url' => Storage::disk('public')->url('avatars/test.png')]);
 
     test('user profile avatar alias supports upload and delete', function () {
         Storage::fake('public');

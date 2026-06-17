@@ -62,7 +62,9 @@ class ActivitySessionMasterModal extends Component
             (int) $this->sessionDayOfWeek,
             $this->sessionStartsAt,
             (int) $this->sessionDurationMinutes,
-            (int) $this->editingSessionId
+            (int) $this->editingSessionId,
+            $this->session->starts_at_date?->toDateString(),
+            $this->session->ends_at_date?->toDateString()
         )) {
             $this->addError('sessionStartsAt', __('Time conflict — another session overlaps this day and time.'));
 
