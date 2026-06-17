@@ -6,7 +6,7 @@
 <!-- Heading -->
 <div style="font-size: 26px; font-weight: 900; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1.15; color: #ffffff; margin-bottom: 4px;">
   {{ __('Welcome to') }}<br>
-  <span style="color: #c8f000;">{{ __('Manager Portal') }}</span>
+  <span style="color: #c8f000;">{{ config('app.name') }}</span>
 </div>
 
 <!-- Body text -->
