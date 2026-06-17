@@ -364,7 +364,6 @@ class Member extends Authenticatable
         return $this->phone ?? $this->parent?->phone;
     }
 
-
     public function getRoleAttribute(): UserRole
     {
         return UserRole::Member;

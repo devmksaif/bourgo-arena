@@ -24,83 +24,80 @@ use App\Http\Controllers\Api\V1\UserPaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // --- Device Registration (no auth required, but rate-limited) ---
+    // --- Device Registration (no auth required) ---
     Route::post('device/register', [
         DeviceRegistrationController::class,
         'register',
     ])
-        ->middleware('throttle:3,1')
         ->name('api.v1.device.register');
 
     // --- Public / Guest Accessible Endpoints (no API token required) ---
-    Route::middleware('throttle:api.general')->group(function () {
-        Route::get('search', [SearchController::class, 'index'])->name(
-            'api.v1.search.index',
-        );
+    Route::get('search', [SearchController::class, 'index'])->name(
+        'api.v1.search.index',
+    );
 
-        Route::get('services', [ServiceController::class, 'index'])->name(
-            'api.v1.services.index',
-        );
-        Route::get('services/{service}', [
-            ServiceController::class,
-            'show',
-        ])->name('api.v1.services.show');
+    Route::get('services', [ServiceController::class, 'index'])->name(
+        'api.v1.services.index',
+    );
+    Route::get('services/{service}', [
+        ServiceController::class,
+        'show',
+    ])->name('api.v1.services.show');
 
-        Route::get('plans', [PlanController::class, 'index'])->name(
-            'api.v1.plans.index',
-        );
-        Route::get('plans/{plan}', [PlanController::class, 'show'])->name(
-            'api.v1.plans.show',
-        );
+    Route::get('plans', [PlanController::class, 'index'])->name(
+        'api.v1.plans.index',
+    );
+    Route::get('plans/{plan}', [PlanController::class, 'show'])->name(
+        'api.v1.plans.show',
+    );
 
-        Route::get('activities', [ActivityController::class, 'index'])->name(
-            'api.v1.activities.index',
-        );
-        Route::get('activities/{activity}', [
-            ActivityController::class,
-            'show',
-        ])->name('api.v1.activities.show');
-        Route::get('activities/{activity}/slots', [
-            ActivityController::class,
-            'slots',
-        ])->name('api.v1.activities.slots');
-        Route::get('reservations/slots', [
-            ActivityController::class,
-            'slots',
-        ])->name('api.v1.reservations.slots');
+    Route::get('activities', [ActivityController::class, 'index'])->name(
+        'api.v1.activities.index',
+    );
+    Route::get('activities/{activity}', [
+        ActivityController::class,
+        'show',
+    ])->name('api.v1.activities.show');
+    Route::get('activities/{activity}/slots', [
+        ActivityController::class,
+        'slots',
+    ])->name('api.v1.activities.slots');
+    Route::get('reservations/slots', [
+        ActivityController::class,
+        'slots',
+    ])->name('api.v1.reservations.slots');
 
-        Route::get('courses', [CourseController::class, 'index'])->name(
-            'api.v1.courses.index',
-        );
-        Route::get('courses/{course}', [CourseController::class, 'show'])->name(
-            'api.v1.courses.show',
-        );
+    Route::get('courses', [CourseController::class, 'index'])->name(
+        'api.v1.courses.index',
+    );
+    Route::get('courses/{course}', [CourseController::class, 'show'])->name(
+        'api.v1.courses.show',
+    );
 
-        Route::get('events', [EventController::class, 'index'])->name(
-            'api.v1.events.index',
-        );
-        Route::get('events/{event}', [EventController::class, 'show'])->name(
-            'api.v1.events.show',
-        );
-        Route::get('events/{event}/bracket', [
-            EventController::class,
-            'bracket',
-        ])->name('api.v1.events.bracket');
+    Route::get('events', [EventController::class, 'index'])->name(
+        'api.v1.events.index',
+    );
+    Route::get('events/{event}', [EventController::class, 'show'])->name(
+        'api.v1.events.show',
+    );
+    Route::get('events/{event}/bracket', [
+        EventController::class,
+        'bracket',
+    ])->name('api.v1.events.bracket');
 
-        Route::get('tiers', [TierController::class, 'index'])->name(
-            'api.v1.tiers.index',
-        );
+    Route::get('tiers', [TierController::class, 'index'])->name(
+        'api.v1.tiers.index',
+    );
 
-        Route::get('ping', function () {
-            return response()->json([
-                'status' => 'ok',
-                'timestamp' => now()->toIso8601String(),
-            ]);
-        })->name('api.v1.ping');
-    });
+    Route::get('ping', function () {
+        return response()->json([
+            'status' => 'ok',
+            'timestamp' => now()->toIso8601String(),
+        ]);
+    })->name('api.v1.ping');
 
     // All other routes require a valid API token (device token or Sanctum token)
-    Route::middleware(['api.access', 'throttle:api.general'])->group(function () {
+    Route::middleware('api.access')->group(function () {
         // --- Device Management ---
         Route::post('device/refresh', [
             DeviceRegistrationController::class,
@@ -120,28 +117,22 @@ Route::prefix('v1')->group(function () {
         // --- Authentication Endpoints ---
         Route::prefix('auth')->group(function () {
             Route::post('login', [AuthController::class, 'login'])
-                ->middleware('throttle:api.auth')
                 ->name('api.v1.auth.login');
             Route::post('register', [AuthController::class, 'register'])
-                ->middleware('throttle:api.auth')
                 ->name('api.v1.auth.register');
             Route::post('send-otp', [AuthController::class, 'sendOtp'])
-                ->middleware('throttle:api.otp')
                 ->name('api.v1.auth.send-otp');
             Route::post('verify-otp', [AuthController::class, 'verifyOtp'])
-                ->middleware('throttle:api.otp')
                 ->name('api.v1.auth.verify-otp');
             Route::post('forgot-password', [
                 AuthController::class,
                 'forgotPassword',
             ])
-                ->middleware('throttle:api.otp')
                 ->name('api.v1.auth.forgot-password');
             Route::post('reset-password', [
                 AuthController::class,
                 'resetPassword',
             ])
-                ->middleware('throttle:api.otp')
                 ->name('api.v1.auth.reset-password');
 
             Route::middleware('auth:sanctum')->group(function () {
@@ -156,13 +147,12 @@ Route::prefix('v1')->group(function () {
                     AuthController::class,
                     'requestFamilyOtp',
                 ])
-                    ->middleware('throttle:api.otp')
                     ->name('api.v1.auth.request-family-otp');
                 Route::post('complete-registration', [
                     AuthController::class,
                     'completeRegistration',
                 ])
-                    ->middleware(['verified.account', 'throttle:api.auth'])
+                    ->middleware('verified.account')
                     ->name('api.v1.auth.complete-registration');
                 Route::post('delete-account', [
                     AuthController::class,
@@ -183,13 +173,11 @@ Route::prefix('v1')->group(function () {
                     AuthController::class,
                     'verifyEmail',
                 ])
-                    ->middleware('throttle:api.verify')
                     ->name('api.v1.auth.verify-email');
                 Route::post('verify-phone', [
                     AuthController::class,
                     'verifyPhone',
                 ])
-                    ->middleware('throttle:api.verify')
                     ->name('api.v1.auth.verify-phone');
             });
 
@@ -249,7 +237,6 @@ Route::prefix('v1')->group(function () {
                     AuthController::class,
                     'updatePassword',
                 ])
-                    ->middleware('throttle:api.password')
                     ->name('api.v1.user.update-password');
                 Route::get('payments', [
                     UserPaymentController::class,
@@ -273,7 +260,6 @@ Route::prefix('v1')->group(function () {
                 ReservationController::class,
                 'store',
             ])
-                ->middleware('throttle:api.data')
                 ->name('api.v1.reservations.store');
             Route::delete('reservations/{reservation}', [
                 ReservationController::class,
@@ -323,49 +309,41 @@ Route::prefix('v1')->group(function () {
                     FamilyController::class,
                     'store',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.children.store');
                 Route::post('members', [
                     FamilyController::class,
                     'store',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.members.store');
                 Route::post('enable-feature', [
                     FamilyController::class,
                     'enableFamilyFeature',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.enable-feature');
                 Route::post('disable-feature', [
                     FamilyController::class,
                     'disableFamilyFeature',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.disable-feature');
                 Route::put('children/{member}', [
                     FamilyController::class,
                     'update',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.children.update');
                 Route::put('members/{member}', [
                     FamilyController::class,
                     'update',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.members.update');
                 Route::delete('children/{member}', [
                     FamilyController::class,
                     'destroy',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.children.destroy');
                 Route::delete('members/{member}', [
                     FamilyController::class,
                     'destroy',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.members.destroy');
 
                 Route::get('children/{member}/profile', [
@@ -376,7 +354,6 @@ Route::prefix('v1')->group(function () {
                     FamilyController::class,
                     'buyChildSubscription',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.children.subscriptions.store');
                 Route::get('children/{member}/subscriptions', [
                     FamilyController::class,
@@ -394,13 +371,11 @@ Route::prefix('v1')->group(function () {
                     FamilyController::class,
                     'bookForChild',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.children.book.store');
                 Route::post('children/{member}/bookings/{booking}/complete', [
                     FamilyController::class,
                     'completeChildBooking',
                 ])
-                    ->middleware('throttle:api.data')
                     ->name('api.v1.family.children.bookings.complete');
                 Route::get('children/{member}/reservations', [
                     FamilyController::class,
@@ -433,13 +408,11 @@ Route::prefix('v1')->group(function () {
                 SubscriptionController::class,
                 'store',
             ])
-                ->middleware('throttle:api.data')
                 ->name('api.v1.subscriptions.store');
             Route::post('subscriptions/{subscription}/cancel', [
                 SubscriptionController::class,
                 'cancel',
             ])
-                ->middleware('throttle:api.data')
                 ->name('api.v1.subscriptions.cancel');
 
             Route::get('user/events', [
@@ -450,19 +423,16 @@ Route::prefix('v1')->group(function () {
                 EventParticipantController::class,
                 'register',
             ])
-                ->middleware('throttle:api.data')
                 ->name('api.v1.events.register');
             Route::post('events/{event}/withdraw', [
                 EventParticipantController::class,
                 'withdraw',
             ])
-                ->middleware('throttle:api.data')
                 ->name('api.v1.events.withdraw');
             Route::post('events/{event}/check-in', [
                 EventParticipantController::class,
                 'checkIn',
             ])
-                ->middleware('throttle:api.data')
                 ->name('api.v1.events.check-in');
 
             // General Payment Endpoints
@@ -473,13 +443,11 @@ Route::prefix('v1')->group(function () {
                         PaymentController::class,
                         'initiate',
                     ])
-                        ->middleware('throttle:payments')
                         ->name('api.v1.payments.initiate');
                     Route::post('verify', [
                         PaymentController::class,
                         'verify',
                     ])
-                        ->middleware('throttle:payments')
                         ->name('api.v1.payments.verify');
                 });
 
@@ -491,19 +459,16 @@ Route::prefix('v1')->group(function () {
                         LoyaltyPaymentController::class,
                         'initiate',
                     ])
-                        ->middleware('throttle:api.loyalty')
                         ->name('api.v1.loyalty.pay');
                     Route::get('payments', [
                         LoyaltyPaymentController::class,
                         'history',
                     ])
-                        ->middleware('throttle:api.loyalty')
                         ->name('api.v1.loyalty.payments');
                     Route::get('balance', [
                         LoyaltyController::class,
                         'balance',
                     ])
-                        ->middleware('throttle:api.loyalty')
                         ->name('api.v1.loyalty.balance');
                 });
         });
@@ -517,7 +482,6 @@ Route::prefix('v1')->group(function () {
                 PaymentController::class,
                 'webhook',
             ])
-                ->middleware('throttle:api.webhook')
                 ->name('api.v1.payments.webhook');
         });
 });

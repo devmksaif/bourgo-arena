@@ -6,7 +6,6 @@ use App\Exceptions\Handlers\AuthenticationExceptionHandler;
 use App\Exceptions\Handlers\AuthorizationExceptionHandler;
 use App\Exceptions\Handlers\ModelNotFoundExceptionHandler;
 use App\Exceptions\Handlers\NotFoundHttpExceptionHandler;
-use App\Exceptions\Handlers\ThrottleRequestsExceptionHandler;
 use App\Exceptions\Handlers\ValidationExceptionHandler;
 use Illuminate\Foundation\Configuration\Exceptions;
 
@@ -26,7 +25,6 @@ class ExceptionHandlerServiceProvider
         AuthorizationExceptionHandler::handle($exceptions);
         ModelNotFoundExceptionHandler::handle($exceptions);
         ValidationExceptionHandler::handle($exceptions);
-        ThrottleRequestsExceptionHandler::handle($exceptions);
         NotFoundHttpExceptionHandler::handle($exceptions);
     }
 }

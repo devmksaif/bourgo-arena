@@ -16,7 +16,6 @@ use App\Http\Requests\Auth\UpdatePasswordRequest;
 use App\Http\Requests\Auth\VerifyOtpRequest;
 use App\Http\Resources\Api\V1\MemberResource;
 use App\Models\Member;
-use App\Models\User;
 use App\Rules\TunisianPhone;
 use App\Services\Auth\AuthOrchestrationService;
 use App\Services\Auth\AuthService;
@@ -38,9 +37,6 @@ class AuthController extends Controller
         protected AuthOrchestrationService $orchestration
     ) {}
 
-    /**
-     * @throttles api.auth (5 attempts per minute per IP or account identifier)
-     */
     public function login(LoginRequest $request): JsonResponse
     {
         $dto = LoginDTO::fromRequest($request);
@@ -65,9 +61,6 @@ class AuthController extends Controller
         }
     }
 
-    /**
-     * @throttles api.auth (5 attempts per minute per IP)
-     */
     public function register(RegisterRequest $request): JsonResponse
     {
         $dto = RegisterDTO::fromRequest($request);
@@ -106,9 +99,6 @@ class AuthController extends Controller
         return $this->success(null, __('Logged out successfully.'));
     }
 
-    /**
-     * @throttles api.otp (3 attempts per 5 minutes per IP or identifier)
-     */
     public function sendOtp(SendOtpRequest $request): JsonResponse
     {
         $this->otpService->generate($request->identifier);
@@ -116,9 +106,6 @@ class AuthController extends Controller
         return $this->success(null, __('OTP code sent successfully.'));
     }
 
-    /**
-     * @throttles api.otp (3 attempts per 5 minutes per IP or identifier)
-     */
     public function verifyOtp(VerifyOtpRequest $request): JsonResponse
     {
         try {
@@ -136,9 +123,6 @@ class AuthController extends Controller
         }
     }
 
-    /**
-     * @throttles api.otp (3 attempts per 5 minutes per user)
-     */
     public function requestFamilyOtp(Request $request): JsonResponse
     {
         $request->validate([
@@ -196,9 +180,6 @@ class AuthController extends Controller
         ]));
     }
 
-    /**
-     * @throttles api.password (5 attempts per minute per user)
-     */
     public function updatePassword(UpdatePasswordRequest $request): JsonResponse
     {
         try {
@@ -214,9 +195,6 @@ class AuthController extends Controller
         }
     }
 
-    /**
-     * @throttles api.otp (3 attempts per 5 minutes per IP or identifier)
-     */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
         $identifier = $request->identifier;
@@ -243,9 +221,6 @@ class AuthController extends Controller
         return $this->success(null, __('If an account exists with this identifier, an OTP has been sent.'));
     }
 
-    /**
-     * @throttles api.otp (3 attempts per 5 minutes per IP or identifier)
-     */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
         $user = $this->authService->findUserByIdentifier($request->identifier);
@@ -276,9 +251,6 @@ class AuthController extends Controller
         return $this->success(null, __('Password reset successfully.'));
     }
 
-    /**
-     * @throttles api.auth (5 attempts per minute per IP)
-     */
     public function completeRegistration(CompleteRegistrationRequest $request): JsonResponse
     {
         $dto = CompleteRegistrationDTO::fromRequest($request);
