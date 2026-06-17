@@ -2,9 +2,9 @@
     <x-auth-header :title="__('Complete your member setup')" :description="__('Set a new password within 24 hours to secure your account access.')" />
 
     @if ($completed)
-        <flux:callout variant="success" icon="check-circle" heading="{{ __('Password updated successfully.') }}" text="{{ __('Your member account setup is complete.') }}" />
+        <flux:callout variant="success" icon="check-circle" heading="{{ __('Password updated successfully.') }}" text="{{ __('Your member account setup is complete. Open the Bourgo Arena app and log in with your email and new password.') }}" />
     @elseif (! $tokenIsValid)
-        <flux:callout variant="danger" icon="x-circle" heading="{{ __('This onboarding link is invalid or expired.') }}" text="{{ __('Contact Bourgo Arena support to request a new onboarding email.') }}" />
+        <flux:callout variant="danger" icon="x-circle" heading="{{ __('This onboarding link is invalid, expired, or already used.') }}" text="{{ __('If you already set your password, open the Bourgo Arena app and log in. Otherwise contact Bourgo Arena support for a new onboarding email.') }}" />
     @else
         <form wire:submit="setPassword" class="flex flex-col gap-6">
             <flux:input
