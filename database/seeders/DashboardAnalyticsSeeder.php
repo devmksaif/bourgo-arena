@@ -73,7 +73,7 @@ class DashboardAnalyticsSeeder extends Seeder
                     'starts_at' => $startsAt,
                     'ends_at' => $endsAt,
                     'amount_paid' => $plan->price,
-                    'payment_method' => collect(['stripe', 'paypal', 'cash'])->random(),
+                    'payment_method' => collect(['cash', 'konnect', 'loyalty_points'])->random(),
                     'created_at' => $startsAt,
                 ]);
 
@@ -83,7 +83,7 @@ class DashboardAnalyticsSeeder extends Seeder
                     'amount' => $plan->price,
                     'status' => 'completed',
                     'type' => 'subscription',
-                    'gateway' => collect(['stripe', 'paypal', 'cash'])->random(),
+                    'gateway' => collect(['cash', 'konnect'])->random(),
                     'created_at' => $startsAt,
                 ]);
 
@@ -132,9 +132,9 @@ class DashboardAnalyticsSeeder extends Seeder
             'expired_subscriptions' => (int) $expiredSubs,
             'churn_rate' => number_format($churnRate, 2, '.', ''),
             'revenue_by_method' => [
-                'Stripe' => round($totalRevenue * 0.55, 2),
-                'PayPal' => round($totalRevenue * 0.35, 2),
-                'Cash' => round($totalRevenue * 0.10, 2),
+                'Konnect' => round($totalRevenue * 0.65, 2),
+                'Loyalty Points' => round($totalRevenue * 0.15, 2),
+                'Cash' => round($totalRevenue * 0.20, 2),
             ],
             'plan_metrics' => [
                 'Basic' => rand(60, 100),
