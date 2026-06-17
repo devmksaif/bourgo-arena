@@ -187,6 +187,10 @@ Route::prefix('v1')->group(function () {
                 NotificationController::class,
                 'index',
             ])->name('api.v1.notifications.index');
+            Route::get('notifications/unread-count', [
+                NotificationController::class,
+                'unreadCount',
+            ])->name('api.v1.notifications.unread-count');
             Route::post('notifications/mark-all-read', [
                 NotificationController::class,
                 'markAllRead',

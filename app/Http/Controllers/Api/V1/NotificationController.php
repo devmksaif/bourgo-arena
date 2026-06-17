@@ -30,6 +30,19 @@ class NotificationController extends Controller
     }
 
     /**
+     * Return the count of unread notifications for the authenticated member.
+     */
+    public function unreadCount(Request $request): JsonResponse
+    {
+        $count = $request->user()
+            ->notifications()
+            ->where('is_read', false)
+            ->count();
+
+        return $this->success(['count' => $count], 'Unread count', 200);
+    }
+
+    /**
      * Mark all unread notifications as read for the authenticated member.
      */
     public function markAllRead(Request $request): JsonResponse
