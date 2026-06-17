@@ -10,7 +10,6 @@ use App\Http\Middleware\EnsureUserHasCourseAccess;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsNotBanned;
 use App\Http\Middleware\ForceJsonResponse;
-use App\Http\Middleware\RestrictToTunisia;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\ServiceProvider;
@@ -68,7 +67,6 @@ class MiddlewareServiceProvider extends ServiceProvider
             'verified.account' => EnsureAccountIsVerified::class,
             'onboarding.completed' => EnsureOnboardingIsCompleted::class,
             'course.access' => EnsureUserHasCourseAccess::class,
-            'tunisia_geo' => RestrictToTunisia::class,
         ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin\Events;
 
+use App\Events\EventDeleted;
 use App\Models\Event;
 use App\Models\Service;
 use Flux\Flux;
@@ -175,6 +176,7 @@ class EventManager extends Component
         }
 
         $this->eventToDelete->delete();
+        EventDeleted::dispatch($this->eventToDelete);
         $this->dispatch('toast', message: __('Event deleted successfully.'), type: 'success');
 
         Flux::modal('delete-event-modal')->close();

@@ -437,7 +437,6 @@ Route::prefix('v1')->group(function () {
 
             // General Payment Endpoints
             Route::prefix('payments')
-                ->middleware('tunisia_geo')
                 ->group(function () {
                     Route::post('initiate', [
                         PaymentController::class,
@@ -453,7 +452,6 @@ Route::prefix('v1')->group(function () {
 
             // Loyalty Payment Endpoints
             Route::prefix('loyalty')
-                ->middleware('tunisia_geo')
                 ->group(function () {
                     Route::post('pay', [
                         LoyaltyPaymentController::class,
@@ -475,13 +473,11 @@ Route::prefix('v1')->group(function () {
     });
 
     // Payment Webhooks (called by third-party providers, no API token required)
-    Route::prefix('payments')
-        ->middleware('tunisia_geo')
-        ->group(function () {
-            Route::post('webhook/{provider}', [
-                PaymentController::class,
-                'webhook',
-            ])
-                ->name('api.v1.payments.webhook');
-        });
+    Route::prefix('payments')->group(function () {
+        Route::post('webhook/{provider}', [
+            PaymentController::class,
+            'webhook',
+        ])
+            ->name('api.v1.payments.webhook');
+    });
 });

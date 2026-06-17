@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\ApiReservation;
+use App\Models\Event;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\QueuedResetPassword;
+use App\Policies\EventPolicy;
 use App\Policies\MemberPolicy;
 use App\Policies\PlanPolicy;
 use App\Policies\ReservationPolicy;
@@ -23,6 +25,7 @@ class AuthServiceProvider extends ServiceProvider
         Subscription::class => SubscriptionPolicy::class,
         Plan::class => PlanPolicy::class,
         ApiReservation::class => ReservationPolicy::class,
+        Event::class => EventPolicy::class,
     ];
 
     public function boot(): void

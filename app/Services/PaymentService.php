@@ -23,17 +23,6 @@ class PaymentService
 
     public function createPayment(PaymentInitiateDTO $dto): Payment
     {
-        $geoService = app(GeoLocationService::class);
-
-        try {
-            $geo = $geoService->detect(request());
-            $countryCode = $geo->countryCode;
-            $ipAddress = $geo->ip;
-        } catch (\Throwable $e) {
-            $countryCode = null;
-            $ipAddress = request()->ip();
-        }
-
         return $this->paymentRepository->createPayment([
             'member_id' => $dto->memberId,
             'reservation_id' => $dto->reservationId,
@@ -44,8 +33,8 @@ class PaymentService
             'status' => 'pending',
             'payment_reference' => $dto->paymentReference ?? 'konnect_'.bin2hex(random_bytes(6)),
             'metadata' => $dto->metadata,
-            'ip_address' => $ipAddress,
-            'country_code' => $countryCode,
+            'ip_address' => request()->ip(),
+            'country_code' => null,
         ]);
     }
 

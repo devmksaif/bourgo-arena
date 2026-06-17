@@ -16,9 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 class LoyaltyPaymentService
 {
-    public function __construct(
-        protected GeoLocationService $geoLocationService,
-    ) {}
+    public function __construct() {}
 
     /**
      * Pay for a reservation or subscription using loyalty points.
@@ -69,8 +67,6 @@ class LoyaltyPaymentService
             $member->decrement('loyalty_points', $pointsNeeded);
             $balanceAfter = (int) $member->fresh()->loyalty_points;
 
-            $geo = $this->geoLocationService->detect($request);
-
             LoyaltyPoint::create([
                 'member_id' => $member->id,
                 'points' => -$pointsNeeded,
@@ -91,9 +87,9 @@ class LoyaltyPaymentService
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
                 'metadata' => [
-                    'country_code' => $geo->countryCode,
-                    'country_name' => $geo->countryName,
-                    'city' => $geo->city,
+                    'country_code' => null,
+                    'country_name' => null,
+                    'city' => null,
                     'amount_tnd' => $amountTnd,
                     'points_used' => $pointsNeeded,
                     'conversion_rate' => (int) ($config['rate'] ?? 100),
@@ -111,8 +107,8 @@ class LoyaltyPaymentService
                 'status' => 'paid',
                 'payment_reference' => 'loyalty_'.Str::random(32),
                 'ip_address' => $request->ip(),
-                'country_code' => $geo->countryCode,
-                'city' => $geo->city,
+                'country_code' => null,
+                'city' => null,
             ]);
 
             $this->markItemPaid($type, $item);

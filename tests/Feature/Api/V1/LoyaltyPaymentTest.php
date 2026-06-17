@@ -1,6 +1,5 @@
 <?php
 
-use App\DTOs\GeoLocationDTO;
 use App\Events\PaymentPaid;
 use App\Models\Activity;
 use App\Models\ApiReservation;
@@ -9,162 +8,18 @@ use App\Models\LoyaltyPoint;
 use App\Models\Member;
 use App\Models\Plan;
 use App\Models\Subscription;
-use App\Models\User;
-use App\Services\GeoLocationService;
 use App\Services\LoyaltyPaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
-
-// ────────────────────────────────────────────────────────────
-// Geo-Restriction Tests
-// ────────────────────────────────────────────────────────────
-
-test('tunisian ip is allowed through geo middleware', function () {
-    mockGeoService('TN', 'Tunisia');
-
-    $member = createVerifiedMember();
-
-    $response = $this->actingAs($member, 'sanctum')
-        ->postJson('/api/v1/loyalty/pay', [
-            'type' => 'reservation',
-            'id' => 999,
-        ]);
-
-    $response->assertStatus(422);
-});
-
-test('foreign ip is blocked with 403 and country code', function () {
-    config(['geo.enabled' => true]);
-    mockGeoService('FR', 'France');
-
-    $member = createVerifiedMember();
-
-    $response = $this->actingAs($member, 'sanctum')
-        ->postJson('/api/v1/loyalty/pay', [
-            'type' => 'reservation',
-            'id' => 1,
-        ]);
-
-    $response->assertStatus(403)
-        ->assertJson([
-            'success' => false,
-            'error' => 'geo_restricted',
-            'country' => 'FR',
-        ]);
-});
-
-test('localhost ip bypasses geo check in non-production', function () {
-    mockGeoService('TN', 'Tunisia');
-    config(['geo.block_local_ips' => false]);
-
-    $member = createVerifiedMember();
-
-    $response = $this->actingAs($member, 'sanctum')
-        ->postJson('/api/v1/loyalty/pay', [
-            'type' => 'reservation',
-            'id' => 999,
-        ]);
-
-    $response->assertStatus(422);
-});
-
-test('ip api down blocks payment fail-closed', function () {
-    config(['geo.enabled' => true]);
-    config(['geo.fail_closed' => true]);
-
-    Http::fake([
-        'ip-api.com/*' => Http::response('Service Unavailable', 503),
-    ]);
-
-    $member = createVerifiedMember();
-
-    $response = $this->actingAs($member, 'sanctum')
-        ->withServerVariables(['REMOTE_ADDR' => '8.8.8.8'])
-        ->postJson('/api/v1/loyalty/pay', [
-            'type' => 'reservation',
-            'id' => 1,
-        ]);
-
-    $response->assertStatus(403)
-        ->assertJson(['success' => false, 'error' => 'geo_lookup_failed']);
-});
-
-test('staff users are exempt from geo restriction', function () {
-    mockGeoService('FR', 'France');
-
-    config(['geo.exempt_staff' => true]);
-
-    $staff = User::factory()->manager()->create();
-
-    $response = $this->actingAs($staff, 'sanctum')
-        ->postJson('/api/v1/payments/initiate', [
-            'amount' => 50,
-        ]);
-
-    $response->assertStatus(400);
-});
-
-test('ip rotation within 5 minutes is detected', function () {
-    config(['geo.enabled' => true]);
-    Http::fake([
-        'ip-api.com/*' => Http::response([
-            'status' => 'success',
-            'countryCode' => 'TN',
-            'country' => 'Tunisia',
-            'city' => 'Tunis',
-            'isp' => 'TT',
-            'query' => '1.2.3.4',
-        ], 200),
-    ]);
-
-    config(['geo.rotation_detection_minutes' => 5]);
-
-    $member = createVerifiedMember();
-    $member->update([
-        'last_payment_ip' => '5.6.7.8',
-        'last_payment_country' => 'TN',
-        'last_payment_at' => now()->subMinutes(3),
-    ]);
-
-    $this->actingAs($member, 'sanctum')
-        ->withServerVariables(['REMOTE_ADDR' => '1.2.3.4'])
-        ->postJson('/api/v1/loyalty/pay', [
-            'type' => 'reservation',
-            'id' => 1,
-        ]);
-
-    expect(true)->toBeTrue();
-});
-
-test('geo cache returns cached result for same ip', function () {
-    config(['geo.enabled' => true]);
-    Http::fake([
-        'ip-api.com/*' => Http::sequence()
-            ->push(['status' => 'success', 'countryCode' => 'TN', 'country' => 'Tunisia', 'city' => null, 'isp' => null, 'query' => '1.2.3.4'], 200)
-            ->push(['status' => 'success', 'countryCode' => 'FR', 'country' => 'France', 'city' => null, 'isp' => null, 'query' => '1.2.3.4'], 200),
-    ]);
-
-    $service = app(GeoLocationService::class);
-    $request = request()->create('/', 'GET', server: ['REMOTE_ADDR' => '1.2.3.4']);
-
-    $first = $service->detect($request);
-    $second = $service->detect($request);
-
-    expect($first->countryCode)->toBe('TN');
-    expect($second->countryCode)->toBe('TN');
-    Http::assertSentCount(1);
-});
 
 // ────────────────────────────────────────────────────────────
 // LoyaltyPaymentService Tests
 // ────────────────────────────────────────────────────────────
 
 test('pay reservation with sufficient points', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -198,7 +53,6 @@ test('pay reservation with sufficient points', function () {
 });
 
 test('pay subscription with sufficient points', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 10000]);
     $plan = Plan::factory()->create(['price' => 50.000, 'is_archived' => false]);
@@ -218,7 +72,6 @@ test('pay subscription with sufficient points', function () {
 });
 
 test('exact balance payment succeeds with zero remaining', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 1500]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -237,7 +90,6 @@ test('exact balance payment succeeds with zero remaining', function () {
 });
 
 test('insufficient balance returns validation error', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 200]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -254,7 +106,6 @@ test('insufficient balance returns validation error', function () {
 })->throws(ValidationException::class, 'Insufficient');
 
 test('zero balance returns validation error', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 0]);
     $activity = Activity::factory()->create(['base_price' => 5.000]);
@@ -270,7 +121,6 @@ test('zero balance returns validation error', function () {
 });
 
 test('below minimum payment points is rejected', function () {
-    mockGeoService('TN', 'Tunisia');
 
     config(['loyalty.points_to_tnd.minimum_payment_points' => 1000]);
     config(['loyalty.points_to_tnd.rate' => 100]);
@@ -289,7 +139,6 @@ test('below minimum payment points is rejected', function () {
 });
 
 test('above maximum per transaction is rejected', function () {
-    mockGeoService('TN', 'Tunisia');
 
     config(['loyalty.points_to_tnd.maximum_per_transaction' => 500]);
 
@@ -307,7 +156,6 @@ test('above maximum per transaction is rejected', function () {
 });
 
 test('reservation owned by other member gives validation error', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $otherMember = createVerifiedMember();
@@ -324,7 +172,6 @@ test('reservation owned by other member gives validation error', function () {
 });
 
 test('subscription owned by other member gives validation error', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 10000]);
     $otherMember = createVerifiedMember();
@@ -342,7 +189,6 @@ test('subscription owned by other member gives validation error', function () {
 });
 
 test('already paid reservation is rejected', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -358,7 +204,6 @@ test('already paid reservation is rejected', function () {
 });
 
 test('cancelled reservation is rejected', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -374,7 +219,6 @@ test('cancelled reservation is rejected', function () {
 });
 
 test('concurrent payment attempts are atomic one wins', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 2000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -396,7 +240,6 @@ test('concurrent payment attempts are atomic one wins', function () {
 });
 
 test('db rollback on loyalty point creation failure', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -420,7 +263,6 @@ test('db rollback on loyalty point creation failure', function () {
 });
 
 test('payment record has driver loyalty with ip and country', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -438,11 +280,10 @@ test('payment record has driver loyalty with ip and country', function () {
     expect($payment->gateway)->toBe('loyalty_points');
     expect($payment->status)->toBe('paid');
     expect($payment->ip_address)->not->toBeNull();
-    expect($payment->country_code)->toBe('TN');
+    expect($payment->country_code)->toBeNull();
 });
 
 test('loyalty point negative entry is created correctly', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -463,7 +304,6 @@ test('loyalty point negative entry is created correctly', function () {
 });
 
 test('loyalty audit log contains geo and balance snapshot', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -485,11 +325,10 @@ test('loyalty audit log contains geo and balance snapshot', function () {
     expect($log->balance_after)->toBe(3500);
     expect($log->points_changed)->toBe(-1500);
     expect($log->ip_address)->not->toBeNull();
-    expect($log->metadata['country_code'])->toBe('TN');
+    expect($log->metadata['country_code'])->toBeNull();
 });
 
 test('price shield ignores client points value', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 20000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -508,7 +347,6 @@ test('price shield ignores client points value', function () {
 });
 
 test('payment paid event is dispatched on successful loyalty payment', function () {
-    mockGeoService('TN', 'Tunisia');
 
     Event::fake([PaymentPaid::class]);
 
@@ -540,7 +378,6 @@ test('unauthenticated request returns 401', function () {
 });
 
 test('invalid body returns 422 with validation errors', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember();
 
@@ -554,7 +391,6 @@ test('invalid body returns 422 with validation errors', function () {
 });
 
 test('successful payment returns 201 with resource', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000, 'title' => 'Padel Court 1']);
@@ -579,7 +415,6 @@ test('successful payment returns 201 with resource', function () {
 });
 
 test('history endpoint returns paginated results', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 5000]);
     $activity = Activity::factory()->create(['base_price' => 15.000]);
@@ -601,7 +436,6 @@ test('history endpoint returns paginated results', function () {
 });
 
 test('history endpoint returns empty when no loyalty payments', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 0]);
 
@@ -613,7 +447,6 @@ test('history endpoint returns empty when no loyalty payments', function () {
 });
 
 test('balance endpoint returns points and tnd equivalent', function () {
-    mockGeoService('TN', 'Tunisia');
 
     $member = createVerifiedMember(['loyalty_points' => 3500]);
 
@@ -623,44 +456,6 @@ test('balance endpoint returns points and tnd equivalent', function () {
     $response->assertStatus(200)
         ->assertJsonPath('data.points', 3500);
 });
-
-// ────────────────────────────────────────────────────────────
-// Helpers
-// ────────────────────────────────────────────────────────────
-
-function mockGeoService(string $countryCode, string $countryName): void
-{
-    Http::preventStrayRequests();
-    Http::fake([
-        'ip-api.com/*' => Http::response([
-            'status' => 'success',
-            'countryCode' => $countryCode,
-            'country' => $countryName,
-            'city' => 'Tunis',
-            'isp' => 'TT',
-            'query' => '1.2.3.4',
-        ], 200),
-    ]);
-
-    app()->instance(GeoLocationService::class, new class($countryCode, $countryName) extends GeoLocationService
-    {
-        public function __construct(
-            private string $countryCode,
-            private string $countryName,
-        ) {}
-
-        public function detect($request): GeoLocationDTO
-        {
-            return new GeoLocationDTO(
-                countryCode: $this->countryCode,
-                countryName: $this->countryName,
-                city: 'Tunis',
-                isp: 'TT',
-                ip: $request->ip(),
-            );
-        }
-    });
-}
 
 function createVerifiedMember(array $attributes = []): Member
 {
