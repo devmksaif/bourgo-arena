@@ -184,7 +184,9 @@ class AnalyticsService
             }
         }
 
-        unset($aggregated['loyalty_points']);
+        $aggregated = collect($aggregated)
+            ->reject(fn ($total, $method) => preg_match('/loyalty.?points/i', $method))
+            ->toArray();
 
         if (empty($aggregated)) {
             $paymentsQuery = Payment::where('status', 'completed')
@@ -309,7 +311,8 @@ class AnalyticsService
                 COUNT(*) as total_count,
                 COUNT(CASE WHEN cancelled_at IS NOT NULL THEN 1 END) as canceled_count,
                 COALESCE(SUM(price), 0) as total_revenue
-            ');
+            ')
+            ->whereDoesntHave('payments', fn ($q) => $q->where('driver', 'loyalty'));
 
         if ($from && $to) {
             $query->whereBetween('created_at', [$from, Carbon::parse($to)->endOfDay()]);

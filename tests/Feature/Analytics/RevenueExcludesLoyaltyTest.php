@@ -5,6 +5,7 @@ use App\Models\ApiReservation;
 use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Plan;
+use App\Models\RevenueSnapshot;
 use App\Models\Subscription;
 use App\Services\AnalyticsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -177,4 +178,58 @@ test('revenue KPI excludes all loyalty-related records from the combined sum', f
     // ApiReservation sum: 20 (regular reservation; loyalty excluded by whereDoesntHave)
     // Total: 100 + 150 + 20 = 270
     expect($kpi['revenue_mtd'])->toBe((float) 270);
+});
+
+test('reservation metrics exclude loyalty-paid reservations', function () {
+    $activity = Activity::factory()->create(['base_price' => 40]);
+
+    ApiReservation::factory()->forActivity($activity)->create([
+        'price' => 40,
+        'status' => 'confirmed',
+        'payment_status' => 'paid',
+    ]);
+
+    $loyaltyReservation = ApiReservation::factory()->forActivity($activity)->create([
+        'price' => 40,
+        'status' => 'confirmed',
+        'payment_status' => 'paid',
+    ]);
+
+    Payment::factory()->create([
+        'reservation_id' => $loyaltyReservation->id,
+        'member_id' => $loyaltyReservation->member_id,
+        'driver' => 'loyalty',
+        'gateway' => 'loyalty_points',
+        'amount' => 40,
+        'status' => 'paid',
+    ]);
+
+    $metrics = app(AnalyticsService::class)->getReservationMetrics();
+
+    expect($metrics['total_reservations'])->toBe(1);
+    expect($metrics['reservation_revenue'])->toBe((float) 40);
+});
+
+test('revenue by method filters out case-variant loyalty keys', function () {
+    $date = now()->subDays(5);
+
+    $snapshot = RevenueSnapshot::create([
+        'date' => $date,
+        'total_revenue' => 500,
+        'revenue_by_method' => [
+            'Konnect' => 300,
+            'Loyalty Points' => 100,
+            'Cash' => 100,
+        ],
+    ]);
+
+    $result = app(AnalyticsService::class)->getRevenueByMethod(days: 30);
+
+    expect($result['labels'])->not->toContain('Loyalty Points');
+    expect($result['labels'])->not->toContain('loyalty_points');
+    expect($result['labels'])->toContain('Konnect');
+    expect($result['labels'])->toContain('Cash');
+
+    $total = array_sum($result['values']);
+    expect($total)->toBe((float) 400);
 });

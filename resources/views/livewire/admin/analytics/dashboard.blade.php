@@ -113,7 +113,7 @@
                         $cleanedLabels = [];
                         $cleanedValues = [];
                         foreach ($chartData['labels'] as $i => $label) {
-                            if ($label === 'loyalty_points') {
+                            if (preg_match('/loyalty.?points/i', $label)) {
                                 continue;
                             }
                             $cleanedLabels[] = match ($label) {

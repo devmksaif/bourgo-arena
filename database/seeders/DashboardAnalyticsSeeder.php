@@ -133,8 +133,7 @@ class DashboardAnalyticsSeeder extends Seeder
             'churn_rate' => number_format($churnRate, 2, '.', ''),
             'revenue_by_method' => [
                 'Konnect' => round($totalRevenue * 0.65, 2),
-                'Loyalty Points' => round($totalRevenue * 0.15, 2),
-                'Cash' => round($totalRevenue * 0.20, 2),
+                'Cash' => round($totalRevenue * 0.35, 2),
             ],
             'plan_metrics' => [
                 'Basic' => rand(60, 100),
