@@ -105,12 +105,14 @@ class ManageFamilyFlyout extends Component
                             'gender' => $childData['gender'],
                         ]);
                     } else {
-                        // Create new child
+                        // Create new child. Children inherit the parent's
+                        // contact via fallback accessors; copying email/phone
+                        // here duplicates the parent row in `members`.
                         Member::query()->create([
                             'parent_id' => $this->parentId,
                             'name' => $childData['name'],
-                            'email' => $this->parent->email,
-                            'phone' => $this->parent->phone,
+                            'email' => null,
+                            'phone' => null,
                             'date_of_birth' => $childData['date_of_birth'],
                             'gender' => $childData['gender'],
                             'status' => 'pending',

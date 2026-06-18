@@ -182,8 +182,12 @@ class AuthService
                     'name' => trim(($childData['first_name'] ?? '').' '.($childData['last_name'] ?? '')),
                     'date_of_birth' => $childData['birth_date'],
                     'gender' => $childData['gender'],
-                    'email' => $member->email,
-                    'phone' => $member->phone,
+                    // Children inherit the parent's contact via fallback_email /
+                    // fallback_phone. Copying email/phone onto the child row
+                    // duplicates the parent in `members` and breaks the
+                    // complete-registration unique check ("email already taken").
+                    'email' => null,
+                    'phone' => null,
                     'status' => 'active',
                     'password' => null,
                 ]);

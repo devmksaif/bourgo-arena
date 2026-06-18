@@ -77,8 +77,11 @@ class ApiFamilyService
             'name' => trim(($dto->firstName ?? '').' '.($dto->lastName ?? '')),
             'date_of_birth' => $dto->birthDate,
             'gender' => $dto->gender,
-            'email' => $parent?->email,
-            'phone' => $parent?->phone,
+            // Children inherit the parent's contact via fallback_email /
+            // fallback_phone; copying it here duplicates the parent in
+            // `members` and trips the unique email/phone checks.
+            'email' => null,
+            'phone' => null,
             'status' => 'active',
             'password' => null,
         ];
