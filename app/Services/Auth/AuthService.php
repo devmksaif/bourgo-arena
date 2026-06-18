@@ -168,7 +168,9 @@ class AuthService
             'phone' => $dto->phone,
             'date_of_birth' => $dto->date_of_birth,
             'gender' => $dto->gender,
-            'is_family_account' => $dto->is_parent_account,
+            // Treat the account as a family account whenever children are sent,
+            // even if is_parent_account was lost through the multi-step flow.
+            'is_family_account' => $dto->is_parent_account || ! empty($children),
             'status' => 'active',
             'state' => 'active',
             'onboarding_completed_at' => now(),
@@ -176,7 +178,10 @@ class AuthService
 
         $member->refresh();
 
-        if ($dto->is_parent_account && ! empty($children)) {
+        // Persist children whenever the client sends them. Gating on
+        // is_parent_account silently dropped children when the flag did not
+        // survive the onboarding steps, so they never reached the family list.
+        if (! empty($children)) {
             foreach ($children as $childData) {
                 $member->children()->create([
                     'name' => trim(($childData['first_name'] ?? '').' '.($childData['last_name'] ?? '')),
@@ -229,7 +234,14 @@ class AuthService
      */
     public function skipAdditionalVerification(Member $member): array
     {
-        $member->update(['status' => 'pending_onboarding', 'state' => 'pending_onboarding']);
+        // A member who already completed onboarding is only skipping the second
+        // verification method — keep them active. Downgrading to
+        // pending_onboarding bounced them back to the "complete setup" screen.
+        $hasCompletedOnboarding = $member->isOnboardingCompleted();
+
+        if (! $hasCompletedOnboarding) {
+            $member->update(['status' => 'pending_onboarding', 'state' => 'pending_onboarding']);
+        }
 
         $member->refresh();
 
@@ -238,7 +250,8 @@ class AuthService
             $token->delete();
         }
 
-        $token = $member->createToken('auth_token', ['onboarding'])->plainTextToken;
+        $abilities = $hasCompletedOnboarding ? ['*'] : ['onboarding'];
+        $token = $member->createToken('auth_token', $abilities)->plainTextToken;
 
         return ['token' => $token, 'member' => $member];
     }

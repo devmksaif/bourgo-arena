@@ -59,6 +59,30 @@ test('skipping additional verification fails if already fully verified', functio
     $response->assertStatus(403);
 });
 
+test('skipping additional verification keeps an already-onboarded member active', function () {
+    // Reproduces the reported bug: a member who finished onboarding and is only
+    // skipping the second verification method must stay active, not be sent
+    // back to the "complete setup" (account-setup) screen.
+    $member = Member::factory()->create([
+        'email_verified_at' => now(),
+        'phone_verified_at' => null,
+        'status' => 'active',
+        'state' => 'active',
+        'onboarding_completed_at' => now(),
+    ]);
+
+    Sanctum::actingAs($member);
+
+    $response = $this->postJson(route('api.v1.auth.skip-additional-verification'));
+
+    $response->assertStatus(200)
+        ->assertJsonPath('data.state', 'active');
+
+    $member->refresh();
+    expect($member->status)->toBe('active');
+    expect($member->onboarding_completed_at)->not->toBeNull();
+});
+
 test('verifying email returns standardized response with valid true and new token', function () {
     $member = Member::factory()->create([
         'email' => 'test@example.com',

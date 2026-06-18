@@ -356,7 +356,7 @@ class AuthController extends Controller
 
         return $this->success([
             'token' => $result['token'],
-            'state' => 'pending_onboarding',
+            'state' => $result['member']->status,
             'verification_status' => $result['member']->getVerificationStatus(),
         ], __('Additional verification skipped.'));
     }
