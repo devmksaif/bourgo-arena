@@ -35,18 +35,20 @@ class ExpiringSubscriptionsView extends Component
     /**
      * @var array<string, string>
      */
-    public array $expiryWindows = [
-        '3' => __('3 days'),
-        '7' => __('7 days'),
-        '14' => __('14 days'),
-        '30' => __('30 days'),
-    ];
+    public array $expiryWindows = [];
 
     public function mount(): void
     {
         $this->authorize('viewAny', Subscription::class);
 
         $this->plans = Plan::query()->orderBy('name')->get();
+
+        $this->expiryWindows = [
+            '3' => __('3 days'),
+            '7' => __('7 days'),
+            '14' => __('14 days'),
+            '30' => __('30 days'),
+        ];
     }
 
     #[Computed]
